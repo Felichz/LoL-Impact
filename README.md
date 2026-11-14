@@ -9,8 +9,8 @@
 > The public deploy currently runs without a Riot API key, so the Games and Live views only render from a local run. Draft works on the live site. The screenshots below come from a local run with cached data.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/lol-demo-dark.webp">
-  <img alt="Recording of the LoLImpact match view while the selected minute steps from 12 back to 8, up to 20 and back to 12, with the readout and the lane cords updating at each minute. Left: the player's recent ranked games, each with a small win-probability sparkline. Middle: a minute 12 summary showing 64% win probability, a likely range of 55% to 72%, +17 pp since minute 10 and 69% model accuracy. Right: a vertical column chart plotting the team's win probability from minute 8 to minute 20 against a dashed 50% axis, with interval bands around each node and lane cords at the selected minute." src="docs/screenshots/lol-demo-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/01-match-dark.webp">
+  <img src="docs/readme/01-match-light.webp" width="100%" alt="LoLImpact, screenshot in a browser window. Which lane decided your game. A win-probability model for League of Legends. Each game opens with its conclusion, then your team’s chances minute by minute. Marked: 1, Every game gets a short story, read from how its win chance moved. 2, The conclusion comes first: which lane decided it, in plain words. 3, The chart keeps the model’s margin of error in view as a grey band.">
 </picture>
 
 ## What it is
@@ -19,24 +19,15 @@ LoLImpact loads a player's recent ranked solo queue games and shows how their te
 
 The difference from typical stat sites is that no number ships without its interval. Effects whose 95% interval covers zero are drawn as slack grey members and labeled unconfirmed, and champion claims stay at class level (role plus Data Dragon tag), because at this data volume a single champion's effect cannot be separated from team gold. Attributions are correlational, not causal.
 
-<table>
-  <tr>
-    <td width="66%" valign="top">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/lol-draft-dark.webp">
-        <img alt="Draft view with five role slots per side (Top, Jungle, Mid, Bot, Support), each with a champion search field, under the headings 'Your team: where your gold pays off most' and 'Rival: who not to feed gold'." src="docs/screenshots/lol-draft-light.webp">
-      </picture>
-      <br><sub><b>Draft.</b> Pick ten champions; each gets a value in pp of win probability per 1,000 gold of advantage, measured by class, with its interval.</sub>
-    </td>
-    <td width="34%" valign="top" align="center">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/lol-mobile-dark.webp">
-        <img width="260" alt="Match view on a phone: the minute 12 card with win probability, likely range, change since minute 10 and model accuracy, stacked above the column chart." src="docs/screenshots/lol-mobile-light.webp">
-      </picture>
-      <br><sub><b>Mobile.</b> The same match view at phone width.</sub>
-    </td>
-  </tr>
-</table>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/02-draft-dark.webp">
+  <img src="docs/readme/02-draft-light.webp" width="100%" alt="LoLImpact, screenshot in a browser window. Before the next one starts: who not to feed. What a 1,000-gold lead on each champion is worth to their team, and the rival’s win condition.">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/03-phone-dark.webp">
+  <img src="docs/readme/03-phone-light.webp" width="100%" alt="LoLImpact, screenshot on a phone. The conclusion first, on a phone too. The same game: the lane that decided it, then the win chance by minute.">
+</picture>
 
 ## Model quality
 
