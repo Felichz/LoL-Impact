@@ -2,7 +2,7 @@
 
 **Minute-by-minute win probability for League of Legends ranked games, with every estimate shown next to its uncertainty.**
 
-[Live site](https://lol-impact.vercel.app) · [Case study](https://felix.medanolabs.com/work/lolimpact/) · [Author: Felix Andersson](https://felix.medanolabs.com/)
+[Live site](https://lolimpact.medanolabs.com) · [Case study](https://felix.medanolabs.com/work/lolimpact/) · [Author: Felix Andersson](https://felix.medanolabs.com/)
 
 ![Python](https://img.shields.io/badge/python-3.12+-3776ab) ![FastAPI](https://img.shields.io/badge/FastAPI-009485?logo=fastapi&logoColor=white) ![Svelte 5](https://img.shields.io/badge/Svelte_5-ff3e00?logo=svelte&logoColor=white) ![scikit-learn](https://img.shields.io/badge/scikit--learn-f89939?logo=scikit-learn&logoColor=white) ![Vercel](https://img.shields.io/badge/deploy-Vercel-000?logo=vercel&logoColor=white) ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -124,6 +124,8 @@ Alternatively, `npm run build` in `frontend/` writes `frontend/dist/`, which Fas
 ## Deploy
 
 [`vercel.json`](vercel.json) defines two [Vercel Services](https://vercel.com/docs/services): `frontend/` builds with Vite, and `backend/` runs `app.main:app` as a Python function (max duration 300 s) that excludes `data/**` and `requirements.txt`, so production installs only the `pyproject.toml` dependencies. Rewrites send `/api/*` to the backend and everything else to the frontend. Import the repo in Vercel and set `RIOT_API_KEY`. The match cache lives in `/tmp` per instance, so the first profile load on a cold instance is slower.
+
+The public address, lolimpact.medanolabs.com, is a Cloudflare Worker (`edge/`) that forwards pages, `/api/*` and the streamed profile responses to the server that runs the app. It carries no app code. Its server address is the `ORIGIN` secret, so no file here names it: `npx wrangler secret put ORIGIN -c edge/wrangler.jsonc`, then `npx wrangler deploy -c edge/wrangler.jsonc`.
 
 ## Limitations
 
