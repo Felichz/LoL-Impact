@@ -17,7 +17,7 @@
 
 LoLImpact loads a player's recent ranked solo queue games and shows how their team's win probability moved at minutes 8, 10, 12, 15, 18 and 20, which lane pulled it, and where each player's gold stood against others in the same role. A Live view rates the champions in a game in progress, and a Draft view rates ten picks by how much their gold converts into win probability.
 
-The difference from typical stat sites is that no number ships without its interval. Effects whose 95% interval covers zero are drawn as slack grey members and labeled unconfirmed, and champion claims stay at class level (role plus Data Dragon tag), because at this data volume a single champion's effect cannot be separated from team gold. Attributions are correlational, not causal.
+Every number is shown with its interval. Effects whose 95% interval covers zero are drawn in grey and labeled unconfirmed. Champion effects are reported at class level (role plus Data Dragon tag), because at this data volume a single champion's effect cannot be separated from team gold.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/02-draft-dark.webp">
@@ -60,7 +60,7 @@ flowchart LR
 
 **Per-minute logistic models** ([`backend/app/train_final.py`](backend/app/train_final.py)). One scikit-learn `LogisticRegression` per landmark, trained on the last four patches in the data. Games are ordered by match ID; the last 15% is the test set and the 15% before it is validation. The L2 strength `C` is picked from `{0.03, 0.1, 0.3, 1, 3}` by validation log loss. The export holds the intercept, every coefficient, the Laplace covariance `(XᵀWX + I/C)⁻¹` and a SHA-256 prefix of the feature file it was trained on.
 
-**Role and class slopes, not champion slopes.** A champion's gold slope is its role slope plus the adjustments for its tags. An earlier version fit one slope per champion. The per-champion gold columns add up to the team gold difference by construction, so no amount of data can split that total per champion; diagnostics during development (run in the data pipeline, which is not part of this repo) confirmed those slopes were not identifiable. In the shipped model, standard errors on the gold slopes are 0.6 to 2.2 pp per 1,000 gold. The Marksman adjustment is the largest positive class effect and its interval excludes zero at every minute; most other class effects are shown as unconfirmed.
+**Role and class slopes, not champion slopes.** A champion's gold slope is its role slope plus the adjustments for its tags. An earlier version fit one slope per champion, but the per-champion gold columns sum to the team gold difference by construction, so those slopes are not identifiable; diagnostics in the data pipeline (not part of this repo) confirmed it. In the shipped model, standard errors on the gold slopes are 0.6 to 2.2 pp per 1,000 gold. The Marksman adjustment is the largest positive class effect and its interval excludes zero at every minute; most other class effects are shown as unconfirmed.
 
 **Intervals with no ML runtime** ([`backend/app/analysis.py`](backend/app/analysis.py)). Serving loads the model JSON and computes everything with NumPy. The win-probability band is the delta method on the logit scale: `sigmoid(logit ± 1.96·√(xᵀΣx))`. A lane's contribution is its slope times its gold difference times 25 (the logistic slope at 50%, in pp), with its own standard error; it is marked identified only when `|pp| > 1.96·SE`. The Draft and Live endpoints in [`backend/app/main.py`](backend/app/main.py) sum role and tag slopes per champion and approximate the SE by summing their variances. Production dependencies are FastAPI, Pydantic and NumPy ([`backend/pyproject.toml`](backend/pyproject.toml)); pandas and scikit-learn are only needed to train.
 
@@ -68,9 +68,9 @@ flowchart LR
 
 **Rate-limited Riot client** ([`backend/app/riot.py`](backend/app/riot.py)). Thread-safe, with sliding windows per key (20 requests per second, 100 per two minutes) and round-robin across several keys. A 429 waits for `Retry-After`, 5xx and network errors back off exponentially (capped at 20 s), a 401 retires the key, and 400/403/404 return nothing instead of retrying. PUUIDs are encrypted per key, so each one stays pinned to the key that issued it. JSON is written atomically (temp file, then `os.replace`). Matches and timelines are fetched cache-first, and when no key is alive the profile endpoint falls back to a local player index ([`backend/app/build_index.py`](backend/app/build_index.py)) and the last cached profile, and reports that it is degraded.
 
-**Hand-built SVG column** ([`frontend/src/components/Column.svelte`](frontend/src/components/Column.svelte)). No chart library. Time runs up the page and each minute is a node offset from a dashed 50% axis. The 95% envelope comes from the API and the 50% interval is rebuilt from it in logit space ([`frontend/src/lib/format.ts`](frontend/src/lib/format.ts)). Lane cords from the selected node use the same pp scale as the axis: confirmed cords are straight lines, unconfirmed ones are quadratic curves that sag. Nodes spring off the axis in sequence with a back-out ease, skipped under `prefers-reduced-motion`, and arrow keys move between minutes. The match-list sparklines ([`MiniColumn.svelte`](frontend/src/components/MiniColumn.svelte)) are the same drawing at small size.
+**Hand-built SVG column** ([`frontend/src/components/Column.svelte`](frontend/src/components/Column.svelte)). No chart library. Time runs up the page and each minute is a node offset from a dashed 50% axis. The 95% envelope comes from the API and the 50% interval is rebuilt from it in logit space ([`frontend/src/lib/format.ts`](frontend/src/lib/format.ts)). Lane cords from the selected node use the same pp scale as the axis: confirmed cords are straight lines, unconfirmed ones are curved. Nodes animate in sequence (skipped under `prefers-reduced-motion`), and arrow keys move between minutes. The match-list sparklines ([`MiniColumn.svelte`](frontend/src/components/MiniColumn.svelte)) are the same drawing at small size.
 
-**Personal pattern.** With six or more matches, the profile compares gold at minute 10 in wins versus losses, with 90% bootstrap intervals (1,000 resamples), so a small sample shows up as a wide range.
+**Personal pattern.** With six or more matches, the profile compares gold at minute 10 in wins versus losses, with 90% bootstrap intervals (1,000 resamples), so a small sample shows as a wide range.
 
 ## Stack
 
@@ -134,6 +134,6 @@ The public address, lolimpact.medanolabs.com, is a Cloudflare Worker (`edge/`) t
 
 ## Credits
 
-Built with an AI-assisted workflow in which statistical claims were cross-checked between two LLMs (GLM and Claude); three headline results were retracted when their intervals did not hold. Data via the Riot Games API; champion assets via Data Dragon.
+Built with an AI-assisted workflow; statistical claims were cross-checked between two LLMs (GLM and Claude), and three headline results were retracted when their intervals did not hold. Data via the Riot Games API; champion assets via Data Dragon.
 
 *LoLImpact is not affiliated with or endorsed by Riot Games.*
