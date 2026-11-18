@@ -6,3 +6,6 @@ __pycache__/
 frontend/node_modules/
 frontend/dist/
 .vercel
+
+# Editor and agent tooling stays local
+.claude/
