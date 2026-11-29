@@ -8,3 +8,18 @@ dependencies = [
     "pydantic",
     "numpy",
 ]
+
+[project.optional-dependencies]
+# Tests: pip install -e ".[test]" && pytest (no network, no Riot key)
+test = [
+    "pytest",
+    "httpx",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.setuptools]
+# backend/data/ (local datasets) and tests/ sit next to app/; only app/ is the package
+packages = ["app"]
