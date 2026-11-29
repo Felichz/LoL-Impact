@@ -4,7 +4,7 @@
 
 [Live site](https://lolimpact.medanolabs.com) · [Case study](https://felix.medanolabs.com/work/lolimpact/) · [Author: Felix Andersson](https://felix.medanolabs.com/)
 
-![Python](https://img.shields.io/badge/python-3.12+-3776ab) ![FastAPI](https://img.shields.io/badge/FastAPI-009485?logo=fastapi&logoColor=white) ![Svelte 5](https://img.shields.io/badge/Svelte_5-ff3e00?logo=svelte&logoColor=white) ![scikit-learn](https://img.shields.io/badge/scikit--learn-f89939?logo=scikit-learn&logoColor=white) ![Vercel](https://img.shields.io/badge/deploy-Vercel-000?logo=vercel&logoColor=white) ![License](https://img.shields.io/badge/license-MIT-green)
+[![CI](https://github.com/Felichz/LoL-Impact/actions/workflows/ci.yml/badge.svg)](https://github.com/Felichz/LoL-Impact/actions/workflows/ci.yml) ![Python](https://img.shields.io/badge/python-3.12+-3776ab) ![FastAPI](https://img.shields.io/badge/FastAPI-009485?logo=fastapi&logoColor=white) ![Svelte 5](https://img.shields.io/badge/Svelte_5-ff3e00?logo=svelte&logoColor=white) ![scikit-learn](https://img.shields.io/badge/scikit--learn-f89939?logo=scikit-learn&logoColor=white) ![Vercel](https://img.shields.io/badge/deploy-Vercel-000?logo=vercel&logoColor=white) ![License](https://img.shields.io/badge/license-MIT-green)
 
 > The public deploy currently runs without a Riot API key, so the Games and Live views only render from a local run. Draft works on the live site. The screenshots below come from a local run with cached data.
 
@@ -111,6 +111,18 @@ Alternatively, `npm run build` in `frontend/` writes `frontend/dist/`, which Fas
 | `VERCEL` | Set by Vercel; switches the cache to `/tmp`. |
 
 **Retraining** needs the local dataset in `backend/data/` (gitignored, not published): `python -m app.train_final` fits the models, `python -m app.build_assets` refreshes `backend/app/assets/`, and `python -m app.build_index` rebuilds the offline player index. All three run from `backend/`.
+
+## Tests
+
+The backend tests run with no network and no Riot API key, against the committed model assets: the six per-minute models load, probabilities and their intervals stay in order, more gold in a role never lowers its team's chance, and the endpoints return their documented responses when no key is alive.
+
+```bash
+cd backend
+pip install -e ".[test]"
+pytest
+```
+
+[GitHub Actions](.github/workflows/ci.yml) runs these tests, `npm run check` (svelte-check) and `npm run build` on every push and pull request to `main`.
 
 ## Deploy
 
