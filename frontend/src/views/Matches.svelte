@@ -49,7 +49,11 @@
           <button class="btn" type="submit" disabled={!app.riotId.trim()}>{t.onboard.cta}<Rod /></button>
         </div>
       </form>
-      {#if app.profileStatus === "error"}
+      {#if app.health && app.health.claves_vivas === 0}
+        <p class="banner nokeys" role="status">
+          {t.onboard.noKeys} <a href="#/draft">{t.onboard.noKeysCta}</a>
+        </p>
+      {:else if app.profileStatus === "error"}
         <p class="err" role="alert">{app.profileError}</p>
       {/if}
       <ul class="points">
@@ -142,6 +146,8 @@
     border: 1px solid color-mix(in srgb, var(--red) 40%, transparent);
     border-radius: var(--radius);
   }
+  .nokeys { max-width: 60ch; }
+  .nokeys a { color: var(--red-ink); font-weight: 600; }
   .banner b { color: var(--red-ink); font-weight: 600; }
 
   .refresh { display: grid; gap: 8px; margin-bottom: 18px; max-width: 520px; }

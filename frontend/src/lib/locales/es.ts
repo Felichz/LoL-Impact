@@ -38,6 +38,8 @@ export const es = {
     titleLine2: "tus partidas",
     lead: "Escribe tu Riot ID y mira, en cada una de tus clasificatorias recientes, qué línea la decidió y cómo se movió la probabilidad de ganar de tu equipo minuto a minuto.",
     leadFine: "El modelo está entrenado con partidas recientes de SoloQ Esmeralda+ de LAS (parches 16.16–16.19).",
+    noKeys: "Esta demo pública no tiene clave de la API de Riot, así que no puede buscar cuentas. La vista Draft funciona sin ella.",
+    noKeysCta: "Abrir Draft",
     yourRiotId: "Tu Riot ID",
     region: "Región",
     cta: "Ver mis partidas",

@@ -38,6 +38,8 @@ export const en = {
     titleLine2: "your games",
     lead: "Enter your Riot ID and see, for each of your recent ranked games, which lane decided it and how your team's chance to win moved minute by minute.",
     leadFine: "The model is trained on recent Emerald+ LAS solo queue games (patches 16.16–16.19).",
+    noKeys: "This public demo has no Riot API key, so it can't look up accounts. The Draft view works without one.",
+    noKeysCta: "Open Draft",
     yourRiotId: "Your Riot ID",
     region: "Region",
     cta: "See my games",
