@@ -51,6 +51,20 @@ class AppState {
     document.documentElement.dataset.theme = t;
   }
 
+  /** No live Riot key on this deployment: only the demo snapshot and Draft work. */
+  get noKeys() { return this.health?.claves_vivas === 0; }
+  get demo() { return this.health?.demo ?? null; }
+
+  openDemo() {
+    const d = this.demo;
+    if (!d) return;
+    this.riotId = d.riot_id;
+    this.region = d.region;
+    this.profile = null;
+    if (this.route.view !== "partidas") this.go("partidas");
+    this.loadProfile();
+  }
+
   async loadHealth() {
     try { this.health = await api.health(); this.healthError = false; }
     catch { this.healthError = true; }

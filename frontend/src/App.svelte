@@ -11,10 +11,7 @@
   $effect(() => { champions.ensure(i18n.lang); });
 
   onMount(() => {
-    app.loadHealth().then(() => {
-      // without a Riot key only Draft works: open there unless the visitor chose a view
-      if (!location.hash && !app.riotId.trim() && app.health?.claves_vivas === 0) app.go("draft");
-    });
+    app.loadHealth();
     if (app.riotId.trim()) app.loadProfile();
     const t = setInterval(() => app.loadHealth(), 60_000);
     return () => clearInterval(t);

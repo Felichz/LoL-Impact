@@ -2,7 +2,7 @@
   import { api, ApiError, type LiveEntry, type LiveResult } from "../lib/api";
   import { app } from "../lib/state.svelte";
   import { champions } from "../lib/champions.svelte";
-  import { chance } from "../lib/format";
+  import { chance, day } from "../lib/format";
   import { i18n } from "../lib/i18n.svelte";
   import ChampIcon from "../components/ChampIcon.svelte";
   import ForceBar from "../components/ForceBar.svelte";
@@ -16,6 +16,14 @@
 
   const t = $derived(i18n.t.liveView);
   const tc = $derived(i18n.t.common);
+
+  function openDemo() {
+    const d = app.demo;
+    if (!d) return;
+    app.riotId = d.riot_id;
+    app.region = d.region;
+    detect();
+  }
 
   async function detect() {
     if (!app.riotId.trim()) return;
@@ -78,7 +86,18 @@
     </button>
   </header>
 
-  {#if !app.riotId.trim()}
+  {#if app.noKeys && app.demo?.live && status !== "ok" && status !== "loading"}
+    <div class="empty">
+      <div class="banner demo-offer" role="status">
+        <p>{t.demoOffer(day(app.demo.captured, i18n.lang))}</p>
+        <div><button class="btn" type="button" onclick={openDemo}>{t.demoCta}</button></div>
+      </div>
+      <figure class="preview" aria-label={t.previewLabel}>
+        <WinCondition title={i18n.t.winCon.titleLive} rival={toWC(SAMPLE)} unit={i18n.t.winCon.perKills} />
+        <figcaption class="label">{t.previewCaption}</figcaption>
+      </figure>
+    </div>
+  {:else if !app.riotId.trim()}
     <p class="empty prose">{t.noRiotId}</p>
   {:else if status === "idle"}
     <div class="empty">
@@ -98,6 +117,9 @@
       <p class="prose">{i18n.server(data.mensaje)} {t.noGameRest}</p>
     </div>
   {:else if game}
+    {#if game.demo}
+      <p class="banner" role="status"><b>{i18n.t.matches.demoTitle}</b> · {t.demoBody(day(game.captured ?? "", i18n.lang))}</p>
+    {/if}
     <p class="meta label"><span class="dot"></span>{t.metaLine(game.gameMode, game.minutos)}</p>
 
     <WinCondition title={i18n.t.winCon.titleLive} rival={toWC(rivals)} own={toWC(allies)} unit={i18n.t.winCon.perKills} />
@@ -132,6 +154,13 @@
   .team-name.enemy { color: var(--enemy-ink); }
   .preview { display: grid; gap: 12px; max-width: 980px; margin-top: 10px; opacity: 0.7; pointer-events: none; }
   .center { min-height: 30vh; display: grid; place-items: center; }
+  .banner {
+    padding: 12px 16px; font-size: 14px; color: var(--ink-2);
+    background: var(--accent-wash); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: var(--radius);
+  }
+  .banner b { color: var(--accent-ink); }
+  .demo-offer { display: grid; gap: 12px; max-width: 70ch; }
+  .demo-offer p { margin: 0; color: var(--ink); }
   .err { color: var(--enemy-ink); font-size: 14px; max-width: 70ch; }
   .meta { display: flex; align-items: center; gap: 8px; color: var(--ink-2); }
   .meta .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--enemy); animation: pulse 1.6s ease-in-out infinite; }

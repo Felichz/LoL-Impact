@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import analysis, build_index
+from . import analysis, build_index, demo
 from .features import ROLES, TAG_KEYS, champ_tags
 from .paths import CACHE_DIR, DATA_DIR
 from .riot import PLATFORM, RiotClient, load_json, resolve_riot_id, save_json
@@ -76,7 +76,8 @@ def fetch_timeline(match_id, region="LAS"):
 def health():
     return {"ok": True, "claves_vivas": len(client.alive),
             "claves_muertas": len(client.dead),
-            "modelo": analysis.model().get("version")}
+            "modelo": analysis.model().get("version"),
+            "demo": demo.info()}
 
 
 def _match_entry(mid, region, name, patterns):
@@ -119,6 +120,12 @@ def _profile_events(riot_id, region):
     """Yields progress events; the last one is either 'done' or 'error'."""
     name, _, tag = riot_id.partition("#")
     tag = tag or region
+    # without a live key, the demo account is served from the bundled (anonymized) snapshot
+    if not client.alive and demo.is_demo(riot_id):
+        p = demo.profile()
+        if p:
+            yield {"type": "done", "profile": p}
+            return
     cache_p = os.path.join(CACHE_DIR, f"profile_{name.lower().replace(' ', '')}.json")
     cached = load_json(cache_p)
 
@@ -201,6 +208,9 @@ def profile_stream(riot_id: str, region: str = "LAS"):
 
 @app.get("/api/match/{region}/{match_id}")
 def match_detail(region: str, match_id: str):
+    d = demo.match(match_id)
+    if d:
+        return d
     m = fetch_match(match_id, region)
     if not m:
         raise HTTPException(404, "partida no encontrada ni cacheada")
@@ -297,8 +307,9 @@ def live(riot_id: str, region: str = "LAS"):
     Explicit assumption: 1 kill in lane = a ~600g swing in the
     gold differential (+300 killer, -300 victim), no plates or EXP.
     """
-    import math as _m
     name, _, tag = riot_id.partition("#")
+    if not client.alive and demo.is_demo(riot_id) and demo.live():
+        return demo.live()
     if not client.alive:
         raise HTTPException(503, "sin claves API vivas")
     puuid, key = resolve_riot_id(client, name, tag or region)
@@ -311,6 +322,12 @@ def live(riot_id: str, region: str = "LAS"):
     if game is None:
         return {"en_partida": False,
                 "mensaje": "No hay partida en curso para esa cuenta."}
+    return live_from_game(game, puuid)
+
+
+def live_from_game(game, puuid):
+    """The Live analysis of a spectator-v5 game, seen from the team of `puuid`."""
+    import math as _m
     idmap = _champ_id_map()
     champs = {}
     for t in (100, 200):

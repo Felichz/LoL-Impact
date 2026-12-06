@@ -50,8 +50,8 @@
                 <span class="who">
                   <ChampIcon id={p.champ} size={26} />
                   <span class="names">
-                    <span class="pn">{p.name}{#if isMe(p)}<span class="tag-you">{t.you}</span>{/if}</span>
-                    <span class="cn">{champions.name(p.champ)}</span>
+                    <span class="pn">{p.name || champions.name(p.champ)}{#if isMe(p)}<span class="tag-you">{t.you}</span>{/if}</span>
+                    {#if p.name}<span class="cn">{champions.name(p.champ)}</span>{/if}
                   </span>
                 </span>
               </td>

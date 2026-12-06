@@ -41,6 +41,9 @@ export const es = {
     leadFine: "El modelo está entrenado con partidas recientes de SoloQ Esmeralda+ de LAS (parches 16.16–16.19).",
     noKeys: "Esta demo pública no tiene clave de la API de Riot, así que no puede buscar cuentas. La vista Draft funciona sin ella.",
     noKeysCta: "Abrir Draft",
+    demoOffer: (games: number, date: string) =>
+      `Esta versión pública todavía no tiene clave de la API de Riot, así que no puede buscar cuentas. La demo muestra las ${games} clasificatorias más recientes del autor, datos reales capturados el ${date}, con los demás jugadores anonimizados.`,
+    demoCta: "Abrir la demo",
     yourRiotId: "Tu Riot ID",
     region: "Región",
     cta: "Ver mis partidas",
@@ -58,6 +61,8 @@ export const es = {
     loadingSub: "La primera carga tarda hasta un minuto: Riot limita qué tan rápido se pueden bajar las partidas.",
     offline: "Sin conexión con Riot",
     offlineShowingCached: "Mostrando la última vista guardada.",
+    demoTitle: "Demo",
+    demoBody: (date: string) => `partidas reales capturadas el ${date}. Los demás jugadores están anonimizados; buscar otras cuentas necesita una clave de la API de Riot.`,
     refreshing: "Actualizando con Riot… mostrando tu última vista guardada",
     updateFailed: "No se pudo actualizar",
     noRankedGames: "Este perfil no tiene clasificatorias recientes (SoloQ) que podamos analizar.",
@@ -188,6 +193,10 @@ export const es = {
 
   liveView: {
     kicker: "Durante la partida",
+    demoOffer: (date: string) =>
+      `Esta versión pública todavía no tiene clave de la API de Riot, así que no puede encontrar tu partida. La demo muestra una clasificatoria real que estaba en curso entre jugadores Challenger de LAS el ${date}, leída desde uno de los dos equipos.`,
+    demoCta: "Abrir la demo en vivo",
+    demoBody: (date: string) => `una clasificatoria real de Challenger en LAS, capturada en curso el ${date}. No se muestran jugadores, solo campeones.`,
     title: "En vivo",
     intro: "Detecta tu partida en curso y te dice qué kills tempranas importan más. Una kill cuenta como 600 de oro de diferencia en la línea (+300 quien mata, −300 quien muere), sin placas ni experiencia.",
     detect: "Detectar partida",

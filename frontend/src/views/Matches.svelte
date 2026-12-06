@@ -3,6 +3,7 @@
   import { REGIONS } from "../lib/api";
   import { i18n } from "../lib/i18n.svelte";
   import { champions } from "../lib/champions.svelte";
+  import { day } from "../lib/format";
   import Loader from "../components/Loader.svelte";
   import MatchDetail from "../components/MatchDetail.svelte";
   import MatchList from "../components/MatchList.svelte";
@@ -50,7 +51,15 @@
           <button class="btn" type="submit" disabled={!app.riotId.trim()}>{t.onboard.cta}</button>
         </div>
       </form>
-      {#if app.health && app.health.claves_vivas === 0}
+      {#if app.noKeys && app.demo}
+        <div class="banner nokeys demo-offer" role="status">
+          <p>{t.onboard.demoOffer(app.demo.games, day(app.demo.captured, i18n.lang))}</p>
+          <div class="demo-actions">
+            <button class="btn" type="button" onclick={() => app.openDemo()}>{t.onboard.demoCta}</button>
+            <a class="btn ghost" href="#/draft">{t.onboard.noKeysCta}</a>
+          </div>
+        </div>
+      {:else if app.noKeys}
         <p class="banner nokeys" role="status">
           {t.onboard.noKeys} <a href="#/draft">{t.onboard.noKeysCta}</a>
         </p>
@@ -74,6 +83,11 @@
   </div>
 {:else if app.profile}
   {#snippet notices()}
+    {#if app.profile?.demo}
+      <p class="banner" role="status">
+        <b>{t.matches.demoTitle}</b> · {t.matches.demoBody(day(app.profile.captured ?? "", i18n.lang))}
+      </p>
+    {/if}
     {#if app.profile?.degradado}
       <p class="banner" role="status">
         <b>{t.matches.offline}</b> — {i18n.server(app.profile.motivo ?? "")}. {t.matches.offlineShowingCached}
@@ -169,7 +183,11 @@
     border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
     border-radius: var(--radius);
   }
-  .nokeys { max-width: 60ch; margin: 0; }
+  .nokeys { max-width: 62ch; margin: 0; }
+  .demo-offer { display: grid; gap: 12px; }
+  .demo-offer p { margin: 0; color: var(--ink); }
+  .demo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .demo-actions a.btn { text-decoration: none; }
   .nokeys a { color: var(--accent-ink); font-weight: 600; }
   .banner b { color: var(--accent-ink); font-weight: 600; }
 

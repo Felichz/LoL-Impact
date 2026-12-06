@@ -6,7 +6,8 @@ export type Side = "blue" | "red";
 export const ROLES: Role[] = ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"];
 export const REGIONS = ["LAS", "LAN", "NA", "EUW", "EUNE", "KR"];
 
-export interface Health { ok: boolean; claves_vivas: number; claves_muertas: number; modelo: string }
+export interface DemoInfo { riot_id: string; region: string; captured: string; games: number; live: boolean }
+export interface Health { ok: boolean; claves_vivas: number; claves_muertas: number; modelo: string; demo?: DemoInfo | null }
 
 export interface MatchSummary {
   match_id: string;
@@ -28,6 +29,9 @@ export interface Profile {
   patron: { wins: Range; losses: Range } | null;
   degradado?: boolean;
   motivo?: string;
+  /** bundled snapshot served without a live Riot key */
+  demo?: boolean;
+  captured?: string;
 }
 
 export interface Contrib { rol: Role; pp: number; se_pp: number; identificado: boolean; val_k: number }
@@ -53,7 +57,7 @@ export interface LiveEntry {
 }
 export type LiveResult =
   | { en_partida: false; mensaje: string }
-  | { en_partida: true; gameMode: string; minutos: number; nota: string; tu_lado: Side; blue: LiveEntry[]; red: LiveEntry[] };
+  | { en_partida: true; gameMode: string; minutos: number; nota: string; tu_lado: Side; blue: LiveEntry[]; red: LiveEntry[]; demo?: boolean; captured?: string };
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }

@@ -41,6 +41,9 @@ export const en = {
     leadFine: "The model is trained on recent Emerald+ LAS solo queue games (patches 16.16–16.19).",
     noKeys: "This public demo has no Riot API key, so it can't look up accounts. The Draft view works without one.",
     noKeysCta: "Open Draft",
+    demoOffer: (games: number, date: string) =>
+      `This public version has no Riot API key yet, so it can't look up accounts. The demo shows the author's ${games} latest ranked games, real data captured on ${date}, with the other players anonymized.`,
+    demoCta: "Open the demo",
     yourRiotId: "Your Riot ID",
     region: "Region",
     cta: "See my games",
@@ -58,6 +61,8 @@ export const en = {
     loadingSub: "The first load takes up to a minute: Riot limits how fast games can be downloaded.",
     offline: "Offline from Riot",
     offlineShowingCached: "Showing the last saved view.",
+    demoTitle: "Demo",
+    demoBody: (date: string) => `real games captured on ${date}. Other players are anonymized; looking up other accounts needs a Riot API key.`,
     refreshing: "Updating from Riot… showing your last saved view",
     updateFailed: "Couldn't update",
     noRankedGames: "This profile has no recent ranked (solo queue) games we can analyze.",
@@ -188,6 +193,10 @@ export const en = {
 
   liveView: {
     kicker: "During the game",
+    demoOffer: (date: string) =>
+      `This public version has no Riot API key yet, so it can't find your game. The demo shows a real ranked game that was in progress among LAS Challenger players on ${date}, read from one of the two teams.`,
+    demoCta: "Open the live demo",
+    demoBody: (date: string) => `a real LAS Challenger ranked game, captured in progress on ${date}. Players are not shown, only champions.`,
     title: "Live",
     intro: "Detects your ongoing game and tells you which early kills matter most. One kill counts as a 600-gold swing in lane (+300 for the killer, −300 for the victim), without plates or XP.",
     detect: "Detect game",

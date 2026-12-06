@@ -12,8 +12,10 @@ client = TestClient(app)
 def test_health_without_keys():
     r = client.get("/api/health")
     assert r.status_code == 200
-    assert r.json() == {"ok": True, "claves_vivas": 0, "claves_muertas": 0,
-                        "modelo": "v3-full"}
+    body = r.json()
+    assert {k: body[k] for k in ("ok", "claves_vivas", "claves_muertas", "modelo")} == {
+        "ok": True, "claves_vivas": 0, "claves_muertas": 0, "modelo": "v3-full"}
+    assert body["demo"]["riot_id"] == "LP Felix#LAS"
 
 
 def test_draft_garen_vs_darius():

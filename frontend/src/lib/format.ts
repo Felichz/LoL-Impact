@@ -26,3 +26,9 @@ export const goldK = (k: number) => `${signed(k, 1)}k`;
 
 /** First letter in upper case (server notes come in lower case). */
 export const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+
+/** "2026-12-06" as a short date in the UI language. */
+export const day = (iso: string, lang: string) => {
+  const d = new Date(`${iso}T12:00:00`);
+  return isNaN(+d) ? iso : d.toLocaleDateString(lang === "es" ? "es" : "en", { day: "numeric", month: "short", year: "numeric" });
+};
