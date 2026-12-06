@@ -1,6 +1,7 @@
 <script lang="ts">
   import { api, ROLES, type DraftEntry, type DraftResult, type Role } from "../lib/api";
   import { champions } from "../lib/champions.svelte";
+  import { randomTeam } from "../lib/draftPool";
   import { chance } from "../lib/format";
   import { i18n } from "../lib/i18n.svelte";
   import ChampPicker from "../components/ChampPicker.svelte";
@@ -36,6 +37,20 @@
     }, 180);
   });
 
+  // quick test: fill a team (or both) with common picks for each role
+  const known = () => new Set(champions.list.map((c) => c.id));
+  function randomize(side: "blue" | "red" | "both") {
+    if (side === "both") {
+      const used = new Set<string>();
+      blue = randomTeam(used, known());
+      red = randomTeam(used, known());
+    } else {
+      const other = side === "blue" ? red : blue;
+      const team = randomTeam(new Set(Object.values(other).filter(Boolean)), known());
+      if (side === "blue") blue = team; else red = team;
+    }
+  }
+
   const find = (list: DraftEntry[] | undefined, role: Role, champ: string) =>
     list?.find((x) => x.role === role && x.champ === champ);
   const MAX = 30;
@@ -53,14 +68,20 @@
   <header class="head">
     <h1 class="display">{t.title}</h1>
     <p class="prose">{t.intro}</p>
-    <button class="reset btn ghost" type="button" onclick={() => { blue = empty(); red = empty(); }} disabled={!taken.length}>{t.clearDraft}</button>
+    <div class="actions">
+      <button class="btn" type="button" onclick={() => randomize("both")}>{t.randomDraft}</button>
+      <button class="btn ghost" type="button" onclick={() => { blue = empty(); red = empty(); }} disabled={!taken.length}>{t.clearDraft}</button>
+    </div>
   </header>
 
   <div class="teams">
     {#each sides as s}
       {@const picks = s.key === "blue" ? blue : red}
       <div class="team">
-        <h2 class="sec-title">{s.title}</h2>
+        <div class="team-head">
+          <h2 class="sec-title">{s.title}</h2>
+          <button class="btn ghost small" type="button" onclick={() => randomize(s.key)}>{t.randomTeam}</button>
+        </div>
         <div class="slots">
           {#each ROLES as role}
             {@const e = picks[role] ? find(result?.[s.key], role, picks[role]) : undefined}
@@ -101,7 +122,9 @@
   .head { display: grid; grid-template-columns: auto 1fr auto; gap: 12px 40px; align-items: end; }
   .head h1 { font-size: clamp(44px, 5.5vw, 76px); }
   .head .prose { font-size: 14.5px; padding-bottom: 6px; }
-  .reset { margin-bottom: 6px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+  .team-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .small { font-size: 12px; padding: 4px 10px; }
   .teams { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 56px); }
   .team { display: grid; gap: 14px; align-content: start; }
   .slots { display: grid; border-top: 1px solid var(--rule-strong); }

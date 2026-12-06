@@ -211,6 +211,8 @@ export const es = {
   draftView: {
     title: "Draft",
     intro: "Elige los campeones de los dos equipos. Para cada uno verás cuánto sube la probabilidad de ganar de su equipo con 1.000 de oro de ventaja en ese campeón. Se mide por clase (posición + tipo), no por el campeón concreto.",
+    randomDraft: "Draft al azar",
+    randomTeam: "Equipo al azar",
     clearDraft: "Vaciar draft",
     yourTeam: "Tu equipo",
     rival: "Rival",
