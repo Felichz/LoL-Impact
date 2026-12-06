@@ -21,7 +21,7 @@
       <circle cx="9" cy="9" r="2" class="node" />
     {/if}
   </svg>
-  {#if label}<span class="txt">{roleName}</span>{/if}
+  {#if label}<span class="txt">{roleName}</span>{:else}<span class="sr-only">{roleName}</span>{/if}
 </span>
 
 <style>

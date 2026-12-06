@@ -103,6 +103,8 @@ export const es = {
     lostThrough: (lane: string) => `Perdiste sobre todo por ${lane}.`,
     wonLate: "La ganaste tarde.",
     lostLate: "La perdiste tarde.",
+    lostAhead: (min: number, p: string) => `Ibas arriba en el min ${min}, con ${p} de ganar, y la perdiste después.`,
+    wonBehind: (min: number, p: string) => `Ibas abajo en el min ${min}, con ${p} de ganar, y la ganaste después.`,
     blueView: "Vista desde el lado azul.",
     laneDetail: (lane: string, gold: string, ahead: boolean, min: number, chance: string) =>
       `${lane} iba ${gold} de oro ${ahead ? "arriba" : "abajo"} en el min ${min}, lo que vale cerca de ${chance} de probabilidad de ganar.`,
@@ -214,7 +216,7 @@ export const es = {
     allTitle: "Todos los campeones de la partida",
     rivalTitle: "Equipo rival",
     teamTitle: "Tu equipo",
-    ifTwoKills: "de prob. de ganar si va 2-0",
+    ifTwoKills: "de prob. de ganar si gana su línea 2-0",
     metaLine: (mode: string, min: number) => `${mode} · min ${min} · efecto por clase, medido en el min 8`,
     fine: "El rol de cada campeón se infiere de sus tags y puede fallar en picks poco habituales.",
   },
@@ -259,7 +261,7 @@ export const es = {
     range: (lo: string, hi: string) => `entre ${lo} y ${hi}`,
     perGold: "de prob. de ganar por cada 1.000 de oro",
     valuesAre: "Los valores son puntos",
-    perKills: "de prob. de ganar si va 2-0",
+    perKills: "de prob. de ganar si gana su línea 2-0 (dos kills tempranas, ninguna muerte)",
     loading: "Leyendo los campeones…",
     threat: (min: number, champ: string, lane: string, gold: string, ch: string) =>
       `Mayor amenaza en el min ${min}: ${champ} (${lane}), ${gold} de oro arriba del ${lane} de tu equipo, ${ch} para tu equipo.`,

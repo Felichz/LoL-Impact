@@ -27,10 +27,12 @@
           <span class="res" class:w={m.win}>{t.matchList.result(m.win)}</span>
           <ChampIcon id={m.champ} size={40} />
           <span class="who">
-            <span class="champ">{champions.name(m.champ)}</span>
+            <span class="line1">
+              <span class="champ">{champions.name(m.champ)}</span>
+              {#if story}<span class="story">{t.matchList.story[story]}</span>{/if}
+            </span>
             <span class="meta">{t.common.role[m.role] ?? "—"} · <span class="num">{m.kda.join("/")}</span> · {m.duration_min}′</span>
           </span>
-          <span class="story">{story ? t.matchList.story[story] : ""}</span>
         </button>
       </li>
     {/each}
@@ -46,7 +48,7 @@
     position: relative;
     width: 100%;
     display: grid;
-    grid-template-columns: 48px 40px minmax(0, 1fr) auto;
+    grid-template-columns: 48px 40px minmax(0, 1fr);
     align-items: center;
     gap: 12px;
     padding: 9px 10px;
@@ -64,8 +66,10 @@
   }
   .res.w { color: var(--ally-ink); background: var(--ally-wash); }
   .who { min-width: 0; display: grid; gap: 1px; }
+  /* the story word sits beside the name, so role, KDA and minutes keep the whole second line */
+  .line1 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
   .champ { font-weight: 600; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .meta { font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .story { font-size: 12px; font-weight: 600; color: var(--ink-2); text-align: right; white-space: nowrap; max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
+  .story { flex: none; font-size: 12px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
   .item.loss .story { color: var(--ink-3); }
 </style>

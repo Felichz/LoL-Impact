@@ -44,6 +44,7 @@
       <h1 class="display">{t.onboard.titleLine1}<br /><span class="hl">{t.onboard.titleLine2}</span></h1>
       <p class="lead">{t.onboard.lead}</p>
       <p class="lead-fine">{t.onboard.leadFine}</p>
+      {#if !app.noKeys}
       <form class="load" onsubmit={submit}>
         <label for="rid-big" class="label">{t.onboard.yourRiotId}</label>
         <div class="row">
@@ -54,6 +55,8 @@
           <button class="btn" type="submit" disabled={!app.riotId.trim()}>{t.onboard.cta}</button>
         </div>
       </form>
+      {/if}
+      {#if app.profileStatus === "error"}<p class="err" role="alert">{app.profileError}</p>{/if}
       {#if app.noKeys && app.demo}
         <div class="banner nokeys demo-offer" role="status">
           <p>{t.onboard.demoOffer(app.demo.games, day(app.demo.captured, i18n.lang))}</p>
@@ -66,8 +69,6 @@
         <p class="banner nokeys" role="status">
           {t.onboard.noKeys} <a href="#/draft">{t.onboard.noKeysCta}</a>
         </p>
-      {:else if app.profileStatus === "error"}
-        <p class="err" role="alert">{app.profileError}</p>
       {/if}
       <ul class="points">
         {#each t.onboard.points as p}
@@ -213,12 +214,12 @@
     top: 78px;
     display: grid;
     gap: 24px;
-    max-height: calc(100dvh - 100px);
-    overflow-y: auto;
     padding: 4px 6px 24px;
     margin-left: -6px;
     scrollbar-width: thin;
   }
+  /* the list scrolls inside its card, so "Your pattern" stays in view under it */
+  .rail :global(ol) { max-height: min(56dvh, 600px); overflow-y: auto; scrollbar-width: thin; }
   .main { min-width: 0; }
   .back { display: none; margin-bottom: 18px; text-decoration: none; color: var(--ink-2); }
 
@@ -228,9 +229,14 @@
   @media (max-width: 960px) {
     .onboard { grid-template-columns: minmax(0, 1fr); }
     .split { grid-template-columns: minmax(0, 1fr); }
-    .rail { position: static; max-height: none; overflow: visible; }
+    .rail { position: static; }
+    .rail :global(ol) { max-height: none; overflow: visible; }
     .split.has-detail .rail { display: none; }
     .split:not(.has-detail) .main { display: none; }
-    .back { display: inline-block; }
+    /* the way back to the list stays at hand while reading a long game */
+    .back {
+      display: inline-flex; align-items: center; min-height: 40px; padding: 0 4px;
+      position: sticky; top: 0; z-index: 5; background: var(--ground);
+    }
   }
 </style>

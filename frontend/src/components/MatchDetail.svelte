@@ -81,6 +81,9 @@
   const headline = $derived.by(() => {
     if (!v) return "";
     if (!me || v.win == null) return t.verdict.blueView;
+    // the game turned after the last minute the model reads: say so, don't blame a lane the chart contradicts
+    if (!v.win && v.lastP > 0.6) return t.verdict.lostAhead(v.minute, pct(v.lastP));
+    if (v.win && v.lastP < 0.4) return t.verdict.wonBehind(v.minute, pct(v.lastP));
     if (v.decisive) {
       const lane = t.verdict.lanePhrase[v.decisive.role];
       return v.win ? t.verdict.wonThrough(lane) : t.verdict.lostThrough(lane);

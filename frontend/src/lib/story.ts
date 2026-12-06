@@ -38,6 +38,8 @@ export const lanesFor = (c: CurvePoint | undefined, side: Side): LaneEffect[] =>
 export interface Verdict {
   win: boolean | null;
   minute: number;
+  /** the team's win chance at that minute */
+  lastP: number;
   decisive: LaneEffect | null;   // null = no lane stood out by the last evaluated minute
   mine: LaneEffect | null;
   swing: { from: number; to: number; delta: number } | null;
@@ -63,6 +65,7 @@ export function verdictOf(curve: CurvePoint[], side: Side, win: boolean | null, 
   return {
     win,
     minute: last?.landmark ?? 0,
+    lastP: ps[ps.length - 1] ?? 0.5,
     decisive,
     mine: lanes.find((l) => l.role === myRole) ?? null,
     swing,

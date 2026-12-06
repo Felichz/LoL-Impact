@@ -47,7 +47,7 @@
           <ChampIcon id={e.champ} size={40} />
           <span class="who">
             <span class="nm">{champions.name(e.champ)}{#if mk}<span class="tag-you">{t.confirmed}</span>{/if}</span>
-            <span class="cls">{tc.role[e.role] ?? e.role}{#if cls(e).length} · {cls(e).join(" · ")}{/if}</span>
+            <span class="cls">{tc.role[e.role] ?? e.role}{#if cls(e).length}{" · "}{cls(e).join(" · ")}{/if}</span>
           </span>
           <ForceBar value={e.value} se={e.se} {max} confirmed={e.sure} tone="enemy" oneSided />
           <span class="vals">

@@ -62,7 +62,7 @@
                 {#if pc == null}
                   <span class="dim">—</span>
                 {:else}
-                  <span class="pcw"><span class="pbar" aria-label={t.percentile(pc)}>
+                  <span class="pcw"><span class="pbar" role="img" aria-label={t.percentile(pc)}>
                     <span class="track"></span>
                     <span class="fill" style:width="{pc}%"></span>
                     <span class="knob" style:left="{pc}%"></span>

@@ -79,7 +79,7 @@
     <ChampIcon id={x.champ} size={36} />
     <span class="who">
       <span class="nm">{champions.name(x.champ)}</span>
-      <span class="cls">{role}{#if cl.length} · {cl.join(" · ")}{/if}</span>
+      <span class="cls">{role}{#if cl.length}{" · "}{cl.join(" · ")}{/if}</span>
     </span>
     <ForceBar value={x.kill2} se={x.se_kill2} max={MAX} confirmed={x.identificado} {tone} oneSided />
     <span class="vals">

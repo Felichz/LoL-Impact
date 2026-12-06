@@ -103,6 +103,8 @@ export const en = {
     lostThrough: (lane: string) => `You lost mainly through ${lane}.`,
     wonLate: "You won it late.",
     lostLate: "You lost it late.",
+    lostAhead: (min: number, p: string) => `You were ahead at min ${min}, ${p} to win, and lost it after that.`,
+    wonBehind: (min: number, p: string) => `You were behind at min ${min}, ${p} to win, and won it after that.`,
     blueView: "Seen from the blue side.",
     laneDetail: (lane: string, gold: string, ahead: boolean, min: number, chance: string) =>
       `${lane} was ${gold} gold ${ahead ? "ahead" : "behind"} at min ${min}, worth about ${chance} win chance.`,
@@ -214,7 +216,7 @@ export const en = {
     allTitle: "Every champion in the game",
     rivalTitle: "Rival team",
     teamTitle: "Your team",
-    ifTwoKills: "win chance if they go 2-0",
+    ifTwoKills: "win chance if they win their lane 2-0",
     metaLine: (mode: string, min: number) => `${mode} · min ${min} · effect by class, measured at min 8`,
     fine: "Each champion's role is inferred from its tags and can be wrong on unusual picks.",
   },
@@ -259,7 +261,7 @@ export const en = {
     range: (lo: string, hi: string) => `between ${lo} and ${hi}`,
     perGold: "win chance per 1,000 gold",
     valuesAre: "Values are",
-    perKills: "win chance if they go 2-0",
+    perKills: "win chance if they win their lane 2-0 (two early kills, no deaths)",
     loading: "Reading the champions…",
     threat: (min: number, champ: string, lane: string, gold: string, ch: string) =>
       `Biggest threat at min ${min}: ${champ} (${lane}), ${gold} gold ahead of your team's ${lane}, ${ch} for your team.`,
