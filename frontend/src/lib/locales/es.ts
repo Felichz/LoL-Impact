@@ -231,6 +231,7 @@ export const es = {
     emptyBody: "Elígelos uno por uno arriba, o llena los dos equipos al azar para ver qué dice el modelo.",
     intro: "Elige los campeones de los dos equipos. Para cada uno verás cuánto sube la probabilidad de ganar de su equipo con 1.000 de oro de ventaja en ese campeón. Se mide por clase (posición + tipo), no por el campeón concreto.",
     randomDraft: "Draft al azar",
+    needRival: "Elige al menos un campeón rival para ver su win condition.",
     randomTeam: "Equipo al azar",
     clearDraft: "Vaciar draft",
     yourTeam: "Tu equipo",

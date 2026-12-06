@@ -1,7 +1,7 @@
 <script lang="ts">
   import { api, ApiError, type DraftResult, type MatchDetail, type Role } from "../lib/api";
   import { champions } from "../lib/champions.svelte";
-  import { chance, pct, sameName } from "../lib/format";
+  import { chance, goldAbs, goldK, pct, sameName } from "../lib/format";
   import { app } from "../lib/state.svelte";
   import { i18n } from "../lib/i18n.svelte";
   import { lanesFor, verdictOf, type WCEntry } from "../lib/story";
@@ -96,7 +96,7 @@
     const out: string[] = [];
     const d = v.decisive;
     if (d) {
-      const gold = `${Math.abs(d.goldK).toFixed(1)}k`;
+      const gold = goldAbs(d.goldK);
       out.push(t.verdict.laneDetail(t.common.role[d.role], gold, d.goldK > 0, v.minute, chance(d.pp))
         + (d.sure ? "" : ` ${t.verdict.unsure}`));
     } else {
@@ -105,7 +105,7 @@
     if (v.mine) {
       out.push(d && d.role === v.mine.role
         ? t.verdict.yoursDecisive
-        : t.verdict.yours(t.common.role[v.mine.role], `${v.mine.goldK > 0 ? "+" : v.mine.goldK < 0 ? "−" : ""}${Math.abs(v.mine.goldK).toFixed(1)}k`, chance(v.mine.pp)));
+        : t.verdict.yours(t.common.role[v.mine.role], goldK(v.mine.goldK), chance(v.mine.pp)));
     }
     if (v.swing && Math.abs(v.swing.delta) >= 1) out.push(t.verdict.swing(v.swing.from, v.swing.to, chance(v.swing.delta)));
     return out;
@@ -124,7 +124,7 @@
     if (!worst || worst.pp >= 0 || worst.goldK >= 0) return t.winCon.noThreat(m);
     const enemy = data!.players.find((p) => p.landmark === m && p.role === worst.role && p.side !== side);
     const lane = t.common.role[worst.role];
-    return t.winCon.threat(m, enemy ? champions.name(enemy.champ) : lane, lane, `${Math.abs(worst.goldK).toFixed(1)}k`, chance(worst.pp));
+    return t.winCon.threat(m, enemy ? champions.name(enemy.champ) : lane, lane, goldAbs(worst.goldK), chance(worst.pp));
   });
 
   const cur = $derived(points[selected]);

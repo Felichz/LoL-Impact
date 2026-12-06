@@ -41,6 +41,8 @@
 
 <style>
   .list { display: grid; gap: 12px; }
+  /* "Victoria" and "Derrota" are longer than "Win" and "Loss" */
+  :global(html[lang="es"]) .list { --resw: 74px; }
   .head { display: flex; justify-content: space-between; align-items: baseline; }
   .tally { font-size: 12px; color: var(--ink-3); }
   ol { list-style: none; padding: 4px; display: grid; gap: 2px; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
@@ -48,7 +50,7 @@
     position: relative;
     width: 100%;
     display: grid;
-    grid-template-columns: 48px 40px minmax(0, 1fr);
+    grid-template-columns: var(--resw, 48px) 40px minmax(0, 1fr);
     align-items: center;
     gap: 12px;
     padding: 9px 10px;

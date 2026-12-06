@@ -152,7 +152,7 @@
         </div>
       </div>
     </section>
-    <p class="fine">{i18n.server(game.nota)} {t.fine}</p>
+    <p class="fine">{t.fine}</p>
   {/if}
 </section>
 

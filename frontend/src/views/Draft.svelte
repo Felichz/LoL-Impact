@@ -123,11 +123,13 @@
 
   {#if result && result.red.length}
     <WinCondition title={i18n.t.winCon.titleDraft} rival={toWC(result.red)} own={toWC(result.blue)} unit={i18n.t.winCon.perGold} />
-  {:else}
+  {:else if !taken.length}
     <button class="empty card" type="button" onclick={() => randomize("both")}>
       <span class="sec-title">{t.emptyTitle}</span>
       <span class="prose">{t.emptyBody}</span>
     </button>
+  {:else if !Object.values(red).some(Boolean)}
+    <p class="fine">{t.needRival}</p>
   {/if}
 
   {#if result}<p class="fine">{cap(i18n.server(result.nota))}.</p>{/if}

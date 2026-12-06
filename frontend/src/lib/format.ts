@@ -1,3 +1,5 @@
+import { i18n } from "./i18n.svelte";
+
 export const sign = (v: number) => (v > 0 ? "+" : v < 0 ? "−" : "");
 export const signed = (v: number, d = 0) => {
   const r = Number(Math.abs(v).toFixed(d));
@@ -21,8 +23,11 @@ export function interval(lo95: number, hi95: number, z: number) {
 
 /** Win-chance points shown as "+18%" (they are percentage points of win probability). */
 export const chance = (pp: number, d = 0) => `${signed(pp, d)}%`;
-/** Gold lead in thousands: "+2.2k". */
-export const goldK = (k: number) => `${signed(k, 1)}k`;
+/** Gold lead in thousands, signed: "+2.2k" ("+2,2k" in Spanish); a lead under 50 gold is "0". */
+export const goldK = (k: number) => (Math.abs(k) < 0.05 ? "0" : `${dec(signed(k, 1))}k`);
+/** The same, unsigned: "0.9k". */
+export const goldAbs = (k: number) => (Math.abs(k) < 0.05 ? "0" : `${dec(Math.abs(k).toFixed(1))}k`);
+const dec = (s: string) => (i18n.lang === "es" ? s.replace(".", ",") : s);
 
 /** First letter in upper case (server notes come in lower case). */
 export const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);

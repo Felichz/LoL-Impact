@@ -232,6 +232,7 @@ export const en = {
     intro: "Pick the champions of both teams. For each one you'll see how much a 1,000-gold lead on that champion raises their team's chance to win. It's measured by class (role + type), not by the specific champion.",
     clearDraft: "Clear draft",
     randomDraft: "Random draft",
+    needRival: "Pick at least one rival champion to see their win condition.",
     randomTeam: "Random team",
     yourTeam: "Your team",
     rival: "Rival",
