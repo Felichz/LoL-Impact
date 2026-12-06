@@ -1,0 +1,35 @@
+/* The film's own pieces: the app's tokens for the ground and the caption, the camera over the captured
+   page, the pointer and the caption pill. The screens themselves are captures of the real app. */
+/* the fonts are declared in index.html */
+:root {
+  --ground: #0a0e14; --paper: #111823; --paper-2: #18212e; --ink: #eef0f3; --ink-2: #b4bcc8;
+  --rule: #1f2835; --rule-strong: #334052; --accent: #c8aa6e; --accent-ink: #d9bf86;
+}
+:root[data-theme="light"] {
+  --ground: #f3f5f8; --paper: #ffffff; --paper-2: #eef1f5; --ink: #0f1620; --ink-2: #445063;
+  --rule: #e1e6ed; --rule-strong: #c9d1dc; --accent: #a8863f; --accent-ink: #7d6227;
+}
+/* each capture exists in both editions; the variable picks one */
+:root:not([data-theme="light"]) .th-light { display: none; }
+:root[data-theme="light"] .th-dark { display: none; }
+
+.scene { position: absolute; inset: 0; overflow: hidden; background: var(--ground); font-family: 'Geist Variable', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.cam { position: absolute; left: 0; top: 0; width: 1440px; }
+.layer { position: absolute; left: 0; top: 0; width: 1440px; }
+.layer img { display: block; width: 1440px; height: auto; }
+.layer.next { opacity: 0; }
+
+.cursor { position: absolute; left: 0; top: 0; width: 46px; height: 46px; margin: -4px 0 0 -6px; opacity: 0; z-index: 20; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35)); }
+.cursor path { fill: #fff; stroke: #0f1620; stroke-width: 1.6; stroke-linejoin: round; }
+.ring { position: absolute; left: -36px; top: -36px; width: 72px; height: 72px; border-radius: 50%; border: 3px solid var(--accent); opacity: 0; z-index: 19; }
+
+.cap {
+  position: absolute; left: 0; right: 0; bottom: 76px; z-index: 30;
+  width: max-content; max-width: 1400px; margin: 0 auto;
+  padding: 18px 34px; border-radius: 999px;
+  background: var(--paper); color: var(--ink); border: 1px solid var(--rule-strong);
+  box-shadow: 0 14px 40px -12px rgba(0, 0, 0, 0.45);
+  font-size: 34px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.2;
+  opacity: 0;
+}
+.cap b { color: var(--accent-ink); font-weight: 700; }

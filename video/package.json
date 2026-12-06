@@ -1,0 +1,14 @@
+{
+  "name": "lolimpact-film",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "capture": "node tools/capture.mjs",
+    "check": "npx --yes hyperframes@0.8.139 check",
+    "render:dark": "npx --yes hyperframes@0.8.139 render -o renders/lolimpact-film-dark.mp4 --quality looks --fps 30 --variables \"{\\\"theme\\\":\\\"dark\\\"}\"",
+    "render:light": "npx --yes hyperframes@0.8.139 render -o renders/lolimpact-film-light.mp4 --quality looks --fps 30 --variables \"{\\\"theme\\\":\\\"light\\\"}\""
+  },
+  "devDependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}

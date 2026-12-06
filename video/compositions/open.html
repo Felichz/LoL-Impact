@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <div id="open" class="scene" data-composition-id="open" data-width="1920" data-height="1200">
+        <div class="cam" id="open-cam">
+          <div class="layer"><img class="th-dark" src="assets/capture/dark/s1-landing.png" alt="" /><img class="th-light" src="assets/capture/light/s1-landing.png" alt="" /></div>
+        </div>
+        <svg class="cursor" id="open-cursor" viewBox="0 0 46 46"><path d="M3 3 L3 37 L12 28 L18 42 L24 39 L18 26 L31 26 Z" /></svg>
+        <div class="ring" id="open-ring"></div>
+        <div class="cap" id="open-cap">A demo of <b>20 real ranked games</b>, no Riot key needed</div>
+      </div>
+      <script>
+        (() => {
+          // the landing, as a visitor without a Riot key finds it, and the click on "Open the demo"
+          const root = document.querySelector('#el-open [data-composition-id="open"]') ?? document.querySelector('[data-composition-id="open"]:not([data-composition-src])');
+          const $ = (s) => root.querySelector(s);
+          const S = 's1-landing';
+          const tl = gsap.timeline({ paused: true });
+          const cam = $('#open-cam'), cur = $('#open-cursor'), ring = $('#open-ring');
+          const c0 = { x: 0, y: 0, w: 1440 };
+          const hero = LI.rect(S, 'hero'), demo = LI.rect(S, 'demo');
+          const both = { x: Math.min(hero.x, demo.x), y: hero.y, w: Math.max(hero.x + hero.w, demo.x + demo.w) - Math.min(hero.x, demo.x), h: demo.y + demo.h - hero.y };
+          const c1 = LI.frame(S, both, 70);
+          LI.camSet(tl, cam, c0, 0);
+          LI.camTo(tl, cam, c0, c1, 0.5, 1.1);
+          LI.cap(tl, $('#open-cap'), 0.3, 3.2);
+          const target = LI.toFrame(c1, LI.center(demo).x, LI.center(demo).y);
+          tl.fromTo(cur, { opacity: 0 }, { opacity: 1, duration: 0.2, ...LI.IR }, 1.8);
+          LI.move(tl, cur, { x: 1500, y: 1050 }, target, 1.8, 1.4);
+          LI.click(tl, cur, ring, target, 3.75);
+          window.__timelines['open'] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

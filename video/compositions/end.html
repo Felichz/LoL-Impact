@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <div id="end" class="scene" data-composition-id="end" data-width="1920" data-height="1200">
+        <style>
+          @font-face { font-family: 'Martian Mono Variable'; src: url('assets/fonts/martian-mono-latin-wdth-normal.woff2') format('woff2'); font-weight: 100 800; font-stretch: 75% 112.5%; font-display: block; }
+          #end .endc { position: absolute; left: 0; right: 0; top: 380px; display: flex; flex-direction: column; align-items: center; color: var(--ink); }
+          #end .endc-mark { width: 112px; height: 112px; opacity: 0; }
+          #end .endc-mark .rod { stroke: var(--ink); stroke-width: 3.6; stroke-linecap: round; fill: none; }
+          #end .endc-mark .cord { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+          #end .endc-mark .joint { fill: var(--ground); }
+          #end .endc-name { margin-top: 26px; font-size: 80px; line-height: 1.1; font-weight: 700; letter-spacing: -0.035em; opacity: 0; }
+          #end .endc-name b { color: var(--accent-ink); font-weight: 700; }
+          #end .endc-tag { margin-top: 12px; font-size: 34px; line-height: 1.3; color: var(--ink-2); letter-spacing: -0.01em; opacity: 0; }
+          #end .endc-url { margin-top: 38px; font-family: 'Martian Mono Variable', monospace; font-stretch: 87.5%; font-size: 28px; font-weight: 500; color: var(--accent-ink); opacity: 0; }
+        </style>
+        <div class="endc">
+          <svg class="endc-mark" viewBox="0 0 32 32">
+            <path d="M9 26 L20 6 M12 6 L23 26" class="cord" />
+            <path d="M8 25 L15 11 M17 21 L24 7" class="rod" />
+            <circle cx="15" cy="11" r="1.7" class="joint" /><circle cx="17" cy="21" r="1.7" class="joint" />
+          </svg>
+          <div class="endc-name">LoL<b>Impact</b></div>
+          <div class="endc-tag">What moved your League games, with the model's doubt in plain sight.</div>
+          <div class="endc-url">lolimpact.medanolabs.com</div>
+        </div>
+      </div>
+      <script>
+        (() => {
+          // the card after the film: the mark, the name, the line the site uses for it, and where to try it
+          const root = document.querySelector('#el-end [data-composition-id="end"]') ?? document.querySelector('[data-composition-id="end"]:not([data-composition-src])');
+          const $ = (s) => root.querySelector(s);
+          const tl = gsap.timeline({ paused: true });
+          tl.fromTo($('.endc-mark'), { opacity: 0, y: 14, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: 'power3.out', ...LI.IR }, 0.35);
+          tl.fromTo($('.endc-name'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', ...LI.IR }, 0.45);
+          tl.fromTo($('.endc-tag'), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', ...LI.IR }, 0.62);
+          tl.fromTo($('.endc-url'), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', ...LI.IR }, 0.8);
+          window.__timelines['end'] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

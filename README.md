@@ -6,11 +6,15 @@
 
 [![CI](https://github.com/Felichz/LoL-Impact/actions/workflows/ci.yml/badge.svg)](https://github.com/Felichz/LoL-Impact/actions/workflows/ci.yml) ![Python](https://img.shields.io/badge/python-3.12+-3776ab) ![FastAPI](https://img.shields.io/badge/FastAPI-009485?logo=fastapi&logoColor=white) ![Svelte 5](https://img.shields.io/badge/Svelte_5-ff3e00?logo=svelte&logoColor=white) ![scikit-learn](https://img.shields.io/badge/scikit--learn-f89939?logo=scikit-learn&logoColor=white) ![Vercel](https://img.shields.io/badge/deploy-Vercel-000?logo=vercel&logoColor=white) ![License](https://img.shields.io/badge/license-MIT-green)
 
-> The public deploy currently runs without a Riot API key, so the Games and Live views only render from a local run. Draft works on the live site. The screenshots below come from a local run with cached data.
+> Riot hasn't granted the public deploy a production API key yet, so it opens on a demo: 20 of the author's ranked games and one live game, captured on December 6, 2026 with a temporary development key, the other players anonymized. Draft works with any champions. Looking up other accounts needs a key.
+
+[![A 46-second film of the app: a game from the list, its verdict, the chart, a minute picked on it, a random draft and the live game](docs/readme/film-poster.webp)](docs/lolimpact-film.mp4)
+
+*The film above ([MP4, 46 s](docs/lolimpact-film.mp4)) walks through the demo: it is built with [HyperFrames](https://github.com/heygen-com/hyperframes) from captures of the running app, in [`video/`](video/).*
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/01-match-dark.webp">
-  <img src="docs/readme/01-match-light.webp" width="100%" alt="LoLImpact, screenshot in a browser window. Which lane decided your game. A win-probability model for League of Legends. Each game opens with its conclusion, then your team’s chances minute by minute. Marked: 1, Every game gets a short story, read from how its win chance moved. 2, The conclusion comes first: which lane decided it, in plain words. 3, The chart keeps the model’s margin of error in view as a grey band.">
+  <img src="docs/readme/01-match-light.webp" width="100%" alt="LoLImpact, screenshot in a browser window. Which lane decided your game. A win-probability model for League of Legends. Each game opens with its conclusion, then your team’s chances minute by minute. Marked: 1, Every game gets a short story, read from how its win chance moved. 2, The conclusion comes first: which lane decided it, in plain words. 3, Without a Riot key it opens on a demo: 20 real games, the other players anonymized.">
 </picture>
 
 ## What it is

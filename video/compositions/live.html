@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <div id="live" class="scene" data-composition-id="live" data-width="1920" data-height="1200">
+        <div class="cam" id="live-cam">
+          <div class="layer"><img class="th-dark" src="assets/capture/dark/s6-live.png" alt="" /><img class="th-light" src="assets/capture/light/s6-live.png" alt="" /></div>
+          <div class="layer next" id="live-game"><img class="th-dark" src="assets/capture/dark/s7-live-game.png" alt="" /><img class="th-light" src="assets/capture/light/s7-live-game.png" alt="" /></div>
+        </div>
+        <svg class="cursor" id="live-cursor" viewBox="0 0 46 46"><path d="M3 3 L3 37 L12 28 L18 42 L24 39 L18 26 L31 26 Z" /></svg>
+        <div class="ring" id="live-ring"></div>
+        <div class="cap" id="live-cap1">Live: <b>the game you're in</b>, read while it runs</div>
+        <div class="cap" id="live-cap2">Which early kills <b>matter most</b>, for both teams</div>
+      </div>
+      <script>
+        (() => {
+          // Live: the captured live game opens, then the ten champions ranked by what an early 2-0 is worth
+          const root = document.querySelector('#el-live [data-composition-id="live"]') ?? document.querySelector('[data-composition-id="live"]:not([data-composition-src])');
+          const $ = (s) => root.querySelector(s);
+          const A = 's6-live', B = 's7-live-game';
+          const tl = gsap.timeline({ paused: true });
+          const cam = $('#live-cam'), cur = $('#live-cursor'), ring = $('#live-ring');
+          const c0 = { x: 0, y: 0, w: 1440 };
+          const cAll = LI.frame(B, LI.rect(B, 'all'), 30, 640, true);
+
+          LI.camSet(tl, cam, c0, 0);
+          LI.cap(tl, $('#live-cap1'), 0.3, 3.8);
+          const btn = LI.center(LI.rect(A, 'demo'));
+          const p = LI.toFrame(c0, btn.x, btn.y);
+          tl.fromTo(cur, { opacity: 0 }, { opacity: 1, duration: 0.2, ...LI.IR }, 0.5);
+          LI.move(tl, cur, { x: 1300, y: 1150 }, p, 0.5, 1.2);
+          LI.click(tl, cur, ring, p, 1.9);
+          LI.cut(tl, $('#live-game'), 1.92);
+          tl.fromTo(cur, { opacity: 1 }, { opacity: 0, duration: 0.25, ...LI.IR }, 2.9);
+
+          LI.camTo(tl, cam, c0, cAll, 4.4, 1.2);
+          LI.cap(tl, $('#live-cap2'), 4.8, 4.2);
+          window.__timelines['live'] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

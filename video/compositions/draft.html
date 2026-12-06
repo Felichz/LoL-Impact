@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <div id="draft" class="scene" data-composition-id="draft" data-width="1920" data-height="1200">
+        <div class="cam" id="draft-cam">
+          <div class="layer"><img class="th-dark" src="assets/capture/dark/s4-draft.png" alt="" /><img class="th-light" src="assets/capture/light/s4-draft.png" alt="" /></div>
+          <div class="layer next" id="draft-full"><img class="th-dark" src="assets/capture/dark/s5-draft-full.png" alt="" /><img class="th-light" src="assets/capture/light/s5-draft-full.png" alt="" /></div>
+        </div>
+        <svg class="cursor" id="draft-cursor" viewBox="0 0 46 46"><path d="M3 3 L3 37 L12 28 L18 42 L24 39 L18 26 L31 26 Z" /></svg>
+        <div class="ring" id="draft-ring"></div>
+        <div class="cap" id="draft-cap1">Draft: <b>ten picks</b> in one click</div>
+        <div class="cap" id="draft-cap2">What 1,000 gold on each champion is worth, and <b>their win condition</b></div>
+      </div>
+      <script>
+        (() => {
+          // Draft: Random draft fills both teams, each pick gets its value, then the rival's win condition
+          const root = document.querySelector('#el-draft [data-composition-id="draft"]') ?? document.querySelector('[data-composition-id="draft"]:not([data-composition-src])');
+          const $ = (s) => root.querySelector(s);
+          const A = 's4-draft', B = 's5-draft-full';
+          const tl = gsap.timeline({ paused: true });
+          const cam = $('#draft-cam'), cur = $('#draft-cursor'), ring = $('#draft-ring');
+          const c0 = { x: 0, y: 0, w: 1440 };
+          const cWc = LI.frame(B, LI.left(LI.rect(B, 'wclead'), 900), 60);
+
+          LI.camSet(tl, cam, c0, 0);
+          LI.cap(tl, $('#draft-cap1'), 0.3, 3.8);
+          const btn = LI.center(LI.rect(A, 'random'));
+          const p = LI.toFrame(c0, btn.x, btn.y);
+          tl.fromTo(cur, { opacity: 0 }, { opacity: 1, duration: 0.2, ...LI.IR }, 0.6);
+          LI.move(tl, cur, { x: 1300, y: 1150 }, p, 0.6, 1.2);
+          LI.click(tl, cur, ring, p, 2.0);
+          LI.cut(tl, $('#draft-full'), 2.02);
+          tl.fromTo(cur, { opacity: 1 }, { opacity: 0, duration: 0.25, ...LI.IR }, 3.0);
+
+          LI.camTo(tl, cam, c0, cWc, 4.6, 1.2);
+          LI.cap(tl, $('#draft-cap2'), 5.0, 4.2);
+          window.__timelines['draft'] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>
