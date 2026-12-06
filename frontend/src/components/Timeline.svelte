@@ -18,11 +18,12 @@
 
   let W = $state(640);
   const narrow = $derived(W < 520);
-  const H = $derived(narrow ? 250 : 300);
+  const H = $derived(narrow ? 266 : 300);
   const PL = $derived(narrow ? 34 : 42);
   const PR = $derived(narrow ? 18 : 26);
   const PT = 34;
-  const PB = 30;
+  // on a narrow chart the result caption gets its own row under the minutes
+  const PB = $derived(narrow ? 46 : 30);
 
   const mMin = $derived(Math.min(...points.map((p) => p.m)));
   const mMax = $derived(Math.max(...points.map((p) => p.m)));
@@ -85,8 +86,8 @@
 <div class="tl" bind:clientWidth={W}>
   <svg width={W} height={H} viewBox="0 0 {W} {H}" role="group" aria-label={t.aria}>
     <!-- your-team-ahead half -->
-    <rect x={PL} y={PT} width={W - PL - PR} height={y(0.5) - PT} class="ahead" />
-    <rect x={PL} y={y(0.5)} width={W - PL - PR} height={H - PB - y(0.5)} class="behind" />
+    <rect x={PL} y={PT} width={Math.max(0, W - PL - PR)} height={y(0.5) - PT} class="ahead" />
+    <rect x={PL} y={y(0.5)} width={Math.max(0, W - PL - PR)} height={H - PB - y(0.5)} class="behind" />
     <text x={PL + 10} y={PT + 16} class="half ally">↑ {t.yourTeamAhead}</text>
     <text x={PL + 10} y={H - PB - 9} class="half enemy">↓ {t.rivalAhead}</text>
 
@@ -113,7 +114,7 @@
     {#if last && win != null}
       <line x1={last.cx} y1={last.cy} x2={x(mEnd)} y2={finalY} class="final" />
       <circle cx={x(mEnd)} cy={finalY} r="4.5" class="final-node" class:won={win} />
-      <text x={x(mEnd)} y={H - PB + 19} class="final-lbl" class:won={win} text-anchor="end">{t.resultAt(win, duration)}</text>
+      <text x={x(mEnd)} y={H - PB + (narrow ? 37 : 19)} class="final-lbl" class:won={win} text-anchor="end">{t.resultAt(win, duration)}</text>
     {/if}
 
     <polyline points={nodes.map((n) => `${n.cx},${n.cy}`).join(" ")} class="line" />

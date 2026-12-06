@@ -11,7 +11,10 @@
   import Timeline from "../components/Timeline.svelte";
 
   const t = $derived(i18n.t);
-  const current = $derived(app.route.matchId ?? app.profile?.matches[0]?.match_id ?? null);
+  // a game from another account in the address falls back to this profile's first game
+  const current = $derived(
+    app.profile?.matches.some((m) => m.match_id === app.route.matchId) ? app.route.matchId
+    : app.profile?.matches[0]?.match_id ?? null);
   const progressText = $derived(
     app.progress ? t.matches.loadingGame(Math.min(app.progress.done + 1, app.progress.total), app.progress.total) : t.matches.findingAccount,
   );

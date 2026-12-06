@@ -74,3 +74,7 @@ export interface WCEntry { champ: string; role: Role; tags: string[]; value: num
 
 /** Marksmen are the only class whose higher gold conversion survived the model audit. */
 export const isMarksman = (e: { tags: string[] }) => e.tags.includes("Marksman");
+
+/** A champion's classes without the one its role already names ("Support · Support"). */
+export const classes = (tags: string[], roleLabel: string) =>
+  tags.filter((t) => t.toLowerCase() !== roleLabel.toLowerCase());

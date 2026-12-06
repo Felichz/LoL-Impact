@@ -37,7 +37,7 @@
     {#if app.healthError}<span class="dot"></span>{t.header.serverDown}{/if}
   </div>
 
-  <form class="profile" onsubmit={submit} class:hidden={(app.route.view === "partidas" && !app.profile && app.profileStatus !== "loading") || (app.health?.claves_vivas === 0 && !app.profile)}>
+  <form class="profile" onsubmit={submit} class:hidden={(app.route.view === "partidas" && !app.profile && app.profileStatus !== "loading") || app.health?.claves_vivas === 0}>
     <label class="sr-only" for="rid">{t.header.riotId}</label>
     <input id="rid" class="field rid" placeholder={t.header.riotIdPlaceholder} autocomplete="off" spellcheck="false"
       bind:value={app.riotId} />
@@ -140,7 +140,8 @@
     .rid { flex: 1; min-width: 0; }
     .profile .btn { padding: 0 12px; }
     nav { order: 4; width: 100%; justify-content: space-between; }
-    nav a { flex: 1; text-align: center; }
+    nav a { flex: 1; text-align: center; padding: 10px 14px; }
+    .theme, .lang { height: 40px; min-width: 40px; justify-content: center; }
     .theme span { display: none; }
   }
 </style>

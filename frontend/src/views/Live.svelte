@@ -8,7 +8,7 @@
   import ForceBar from "../components/ForceBar.svelte";
   import Loader from "../components/Loader.svelte";
   import WinCondition from "../components/WinCondition.svelte";
-  import type { WCEntry } from "../lib/story";
+  import { classes, type WCEntry } from "../lib/story";
 
   let status = $state<"idle" | "loading" | "ok" | "error">("idle");
   let data = $state<LiveResult | null>(null);
@@ -22,16 +22,29 @@
     if (!d) return;
     app.riotId = d.riot_id;
     app.region = d.region;
-    detect();
+    // after the reset above has run for the new account
+    queueMicrotask(detect);
   }
+
+  // another account in the header: the game on screen is no longer theirs
+  let seq = 0;
+  $effect(() => {
+    app.riotId; app.region;
+    seq++; status = "idle"; data = null;
+  });
 
   async function detect() {
     if (!app.riotId.trim()) return;
+    const my = ++seq;
     status = "loading";
     try {
-      data = await api.live(app.riotId.trim(), app.region);
+      const res = await api.live(app.riotId.trim(), app.region);
+      if (my !== seq) return;
+      data = res;
       status = "ok";
     } catch (e) {
+      if (my !== seq) return;
+      data = null;
       status = "error";
       error = e instanceof ApiError && e.status === 503
         ? t.noKeysError
@@ -59,12 +72,14 @@
 
 
 {#snippet row(x: LiveEntry, i: number, tone: "ally" | "enemy")}
+  {@const role = tc.role[x.role] ?? x.role}
+  {@const cl = classes(x.tags, role)}
   <li class="row">
     <span class="rank num">{i + 1}</span>
     <ChampIcon id={x.champ} size={36} />
     <span class="who">
       <span class="nm">{champions.name(x.champ)}</span>
-      <span class="cls">{tc.role[x.role] ?? x.role} · {x.tags.join(" · ") || tc.noClass}</span>
+      <span class="cls">{role}{#if cl.length} · {cl.join(" · ")}{/if}</span>
     </span>
     <ForceBar value={x.kill2} se={x.se_kill2} max={MAX} confirmed={x.identificado} {tone} oneSided />
     <span class="vals">
@@ -86,7 +101,7 @@
     </button>
   </header>
 
-  {#if app.noKeys && app.demo?.live && status !== "ok" && status !== "loading"}
+  {#if app.noKeys && app.demo?.live && status === "idle"}
     <div class="empty">
       <div class="banner demo-offer" role="status">
         <p>{t.demoOffer(day(app.demo.captured, i18n.lang))}</p>

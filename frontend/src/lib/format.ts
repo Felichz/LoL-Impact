@@ -32,3 +32,7 @@ export const day = (iso: string, lang: string) => {
   const d = new Date(`${iso}T12:00:00`);
   return isNaN(+d) ? iso : d.toLocaleDateString(lang === "es" ? "es" : "en", { day: "numeric", month: "short", year: "numeric" });
 };
+
+/** Riot names compare without spaces or case ("lpfelix" is "LP Felix"). */
+export const sameName = (a: string, b: string) =>
+  !!a && !!b && a.replace(/\s+/g, "").toLowerCase() === b.replace(/\s+/g, "").toLowerCase();

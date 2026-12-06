@@ -1,7 +1,7 @@
 <script lang="ts">
   import { api, ApiError, type DraftResult, type MatchDetail, type Role } from "../lib/api";
   import { champions } from "../lib/champions.svelte";
-  import { chance, pct } from "../lib/format";
+  import { chance, pct, sameName } from "../lib/format";
   import { app } from "../lib/state.svelte";
   import { i18n } from "../lib/i18n.svelte";
   import { lanesFor, verdictOf, type WCEntry } from "../lib/story";
@@ -59,7 +59,7 @@
     return () => { alive = false; };
   });
 
-  const me = $derived(data?.final.find((p) => p.name.toLowerCase() === app.loadedName.toLowerCase()) ?? null);
+  const me = $derived(data?.final.find((p) => sameName(p.name, app.loadedName)) ?? null);
   const side = $derived(me?.side ?? "blue");
   const flip = $derived(side === "red");
   const myRole = $derived(data?.players.find((p) => p.name === me?.name)?.role ?? "");

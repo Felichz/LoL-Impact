@@ -184,10 +184,10 @@ export const en = {
     lineDesc: "your team's chance to win at each minute the model evaluates (8, 10, 12, 15, 18 and 20).",
     bandTitle: "The grey band",
     bandDesc: "the margin of error: the darker part holds the real value half the time, the whole band 95% of the time.",
-    axisTitle: "The dashed red line",
+    axisTitle: "The dashed grey line",
     axisDesc: "50%, a coin flip. Above it your team was ahead.",
     sureTitle: "Sure / not sure",
-    sureDesc: "a lane's effect is \"sure\" when its 95% margin of error doesn't include zero. Solid red bar = sure; dashed grey = not sure.",
+    sureDesc: "a lane's effect is \"sure\" when its 95% margin of error doesn't include zero. Solid bar in the side's color = sure; dashed grey = not sure.",
     fine: "Attributions are correlational, not causal: gold leads predict wins, but this isn't an experiment. Everything about champions is measured by class (role + type): at this data volume, a specific champion can't be separated from its class.",
   },
 
@@ -245,10 +245,13 @@ export const en = {
     titleDraft: "Win conditions",
     titleMatch: "What to focus on · known before the game",
     titleLive: "Their win condition",
-    marksman: (champ: string, lane: string) =>
-      `Their marksman, ${champ} (${lane}), is the confirmed win condition. Marksmen are the one class the model confirms turns gold into wins faster: about 2 to 5 points more per 1,000 gold than the rest of their role. Don't let them get ahead.`,
+    and: "and",
+    marksman: (who: string, n: number) =>
+      `${n > 1 ? `Their marksmen, ${who}, are the confirmed win conditions` : `Their marksman, ${who}, is the confirmed win condition`}. Marksmen are the one class the model confirms turns gold into wins faster: about 2 to 5 points more per 1,000 gold than the rest of their role. Don't let them get ahead.`,
     noMarksman: "No enemy lane stands out: the model can't tell their gold leads apart, so deny gold wherever it's cheapest for you.",
-    ownMarksman: (champ: string) => `On your side, ${champ} is the one to feed: your marksman's gold converts best.`,
+    ownMarksman: (champ: string, n: number) => n > 1
+      ? `On your side, ${champ} are the ones to feed: your marksmen's gold converts best.`
+      : `On your side, ${champ} is the one to feed: your marksman's gold converts best.`,
     earlyRule: "Gold in minutes 8 to 12 is worth about twice as much as later gold, for both teams.",
     listTitle: "Every enemy champion",
     rest: "Apart from marksmen, these values are too close to rank: their ranges overlap.",
@@ -259,7 +262,7 @@ export const en = {
     perKills: "win chance if they go 2-0",
     loading: "Reading the champions…",
     threat: (min: number, champ: string, lane: string, gold: string, ch: string) =>
-      `Biggest threat at min ${min}: ${champ} (${lane}), ${gold} gold ahead of your ${lane}, ${ch} for your team.`,
+      `Biggest threat at min ${min}: ${champ} (${lane}), ${gold} gold ahead of your team's ${lane}, ${ch} for your team.`,
     noThreat: (min: number) => `At min ${min} no enemy lane was ahead of yours.`,
   },
 

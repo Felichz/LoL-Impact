@@ -66,6 +66,6 @@
   .who { min-width: 0; display: grid; gap: 1px; }
   .champ { font-weight: 600; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .meta { font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .story { font-size: 12px; font-weight: 600; color: var(--ink-2); text-align: right; white-space: nowrap; }
+  .story { font-size: 12px; font-weight: 600; color: var(--ink-2); text-align: right; white-space: nowrap; max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
   .item.loss .story { color: var(--ink-3); }
 </style>

@@ -2,7 +2,7 @@
   import type { PlayerAt, Side } from "../lib/api";
   import { ROLES } from "../lib/api";
   import { champions } from "../lib/champions.svelte";
-  import { signed } from "../lib/format";
+  import { sameName, signed } from "../lib/format";
   import { i18n } from "../lib/i18n.svelte";
   import ChampIcon from "./ChampIcon.svelte";
   import RoleGlyph from "./RoleGlyph.svelte";
@@ -17,7 +17,7 @@
     { title: t.yourTeam, ally: true, rows: at.filter((p) => p.side === mySide).sort(order) },
     { title: t.rival, ally: false, rows: at.filter((p) => p.side !== mySide).sort(order) },
   ]);
-  const isMe = (p: PlayerAt) => !!me && p.name.toLowerCase() === me.toLowerCase();
+  const isMe = (p: PlayerAt) => !!me && sameName(p.name, me);
 </script>
 
 <section class="players" aria-labelledby="pt-h">

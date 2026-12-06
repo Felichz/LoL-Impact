@@ -5,7 +5,7 @@
   import { champions } from "../lib/champions.svelte";
   import { chance } from "../lib/format";
   import { i18n } from "../lib/i18n.svelte";
-  import { isMarksman, type WCEntry } from "../lib/story";
+  import { classes, isMarksman, type WCEntry } from "../lib/story";
   import ChampIcon from "./ChampIcon.svelte";
   import ForceBar from "./ForceBar.svelte";
   import Tip from "./Tip.svelte";
@@ -13,15 +13,16 @@
   let { title, rival, own = [], unit, max = 30 }:
     { title: string; rival: WCEntry[]; own?: WCEntry[]; unit: string; max?: number } = $props();
 
-  /* the role already says "Support": don't repeat it as a class */
-  const classes = (e: WCEntry) => e.tags.filter((t) => t.toLowerCase() !== (tc.role[e.role] ?? e.role).toLowerCase());
+  const cls = (e: WCEntry) => classes(e.tags, tc.role[e.role] ?? e.role);
 
   const t = $derived(i18n.t.winCon);
   const tc = $derived(i18n.t.common);
   const rivalMk = $derived(rival.filter(isMarksman));
   const ownMk = $derived(own.filter(isMarksman));
   const ordered = $derived([...rival].sort((a, b) => ROLES.indexOf(a.role) - ROLES.indexOf(b.role)));
-  const names = (xs: WCEntry[]) => xs.map((x) => champions.name(x.champ)).join(" / ");
+  const list = (xs: string[]) => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} ${t.and} ${xs[xs.length - 1]}`;
+  const withLane = (xs: WCEntry[]) => list(xs.map((x) => `${champions.name(x.champ)} (${tc.role[x.role] ?? x.role})`));
+  const names = (xs: WCEntry[]) => list(xs.map((x) => champions.name(x.champ)));
 </script>
 
 <section class="wc">
@@ -29,11 +30,11 @@
 
   <div class="lead">
     <p class="head">
-      {#if rivalMk.length}{t.marksman(names(rivalMk), tc.role[rivalMk[0].role])}{:else}{t.noMarksman}{/if}
+      {#if rivalMk.length}{t.marksman(withLane(rivalMk), rivalMk.length)}{:else}{t.noMarksman}{/if}
     </p>
     <ul class="facts">
       <li>{t.earlyRule}</li>
-      {#if ownMk.length}<li>{t.ownMarksman(names(ownMk))}</li>{/if}
+      {#if ownMk.length}<li>{t.ownMarksman(names(ownMk), ownMk.length)}</li>{/if}
     </ul>
   </div>
 
@@ -46,7 +47,7 @@
           <ChampIcon id={e.champ} size={40} />
           <span class="who">
             <span class="nm">{champions.name(e.champ)}{#if mk}<span class="tag-you">{t.confirmed}</span>{/if}</span>
-            <span class="cls">{tc.role[e.role] ?? e.role}{#if classes(e).length} · {classes(e).join(" · ")}{/if}</span>
+            <span class="cls">{tc.role[e.role] ?? e.role}{#if cls(e).length} · {cls(e).join(" · ")}{/if}</span>
           </span>
           <ForceBar value={e.value} se={e.se} {max} confirmed={e.sure} tone="enemy" oneSided />
           <span class="vals">

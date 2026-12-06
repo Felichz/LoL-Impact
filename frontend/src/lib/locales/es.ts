@@ -184,10 +184,10 @@ export const es = {
     lineDesc: "la probabilidad de ganar de tu equipo en cada minuto que evalúa el modelo (8, 10, 12, 15, 18 y 20).",
     bandTitle: "La franja gris",
     bandDesc: "el margen de error: la parte más oscura contiene el valor real la mitad de las veces, la franja entera el 95% de las veces.",
-    axisTitle: "La línea roja punteada",
+    axisTitle: "La línea gris punteada",
     axisDesc: "50%, una moneda al aire. Por encima, tu equipo iba adelante.",
     sureTitle: "Seguro / no seguro",
-    sureDesc: "el efecto de una línea es \"seguro\" cuando su margen de error del 95% no incluye el cero. Barra roja sólida = seguro; gris punteada = no seguro.",
+    sureDesc: "el efecto de una línea es \"seguro\" cuando su margen de error del 95% no incluye el cero. Barra sólida del color del lado = seguro; gris punteada = no seguro.",
     fine: "Atribuciones correlacionales, no causales: ir arriba en oro predice ganar, pero esto no es un experimento. Todo lo relativo a campeones se mide por clase (posición + tipo): con este volumen de datos no se puede separar un campeón concreto de su clase.",
   },
 
@@ -245,10 +245,13 @@ export const es = {
     titleDraft: "Win conditions",
     titleMatch: "A qué prestar atención · se sabía antes de empezar",
     titleLive: "Su win condition",
-    marksman: (champ: string, lane: string) =>
-      `Su tirador, ${champ} (${lane}), es la win condition confirmada. Los tiradores son la única clase que el modelo confirma que convierte el oro en victorias más rápido: unos 2 a 5 puntos más por cada 1.000 de oro que el resto de su rol. No lo dejes ponerse adelante.`,
-    noMarksman: "Ningún carril rival se destaca: el modelo no puede distinguir sus ventajas de oro, así que niega oro donde te salga más barato.",
-    ownMarksman: (champ: string) => `De tu lado, ${champ} es a quien conviene alimentar: el oro de tu tirador es el que mejor rinde.`,
+    and: "y",
+    marksman: (who: string, n: number) =>
+      `${n > 1 ? `Sus tiradores, ${who}, son las win conditions confirmadas` : `Su tirador, ${who}, es la win condition confirmada`}. Los tiradores son la única clase que el modelo confirma que convierte el oro en victorias más rápido: unos 2 a 5 puntos más por cada 1.000 de oro que el resto de su rol. ${n > 1 ? "No los dejes ponerse adelante." : "No lo dejes ponerse adelante."}`,
+    noMarksman: "Ninguna línea rival se destaca: el modelo no puede distinguir sus ventajas de oro, así que niega oro donde te salga más barato.",
+    ownMarksman: (champ: string, n: number) => n > 1
+      ? `De tu lado, ${champ} son a quienes conviene alimentar: el oro de tus tiradores es el que mejor rinde.`
+      : `De tu lado, ${champ} es a quien conviene alimentar: el oro de tu tirador es el que mejor rinde.`,
     earlyRule: "El oro de los minutos 8 a 12 vale cerca del doble que el oro tardío, para los dos equipos.",
     listTitle: "Todos los campeones rivales",
     rest: "Fuera de los tiradores, estos valores están demasiado cerca para ordenarlos: sus rangos se pisan.",
@@ -259,8 +262,8 @@ export const es = {
     perKills: "de prob. de ganar si va 2-0",
     loading: "Leyendo los campeones…",
     threat: (min: number, champ: string, lane: string, gold: string, ch: string) =>
-      `Mayor amenaza en el min ${min}: ${champ} (${lane}), ${gold} de oro arriba de tu ${lane}, ${ch} para tu equipo.`,
-    noThreat: (min: number) => `En el min ${min} ningún carril rival iba arriba del tuyo.`,
+      `Mayor amenaza en el min ${min}: ${champ} (${lane}), ${gold} de oro arriba del ${lane} de tu equipo, ${ch} para tu equipo.`,
+    noThreat: (min: number) => `En el min ${min} ninguna línea rival iba arriba de la tuya.`,
   },
 
   tip: { label: "Qué significa" },

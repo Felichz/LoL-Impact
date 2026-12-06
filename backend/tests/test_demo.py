@@ -42,5 +42,12 @@ def test_demo_live_game():
     assert len(g["blue"]) == len(g["red"]) == 5
 
 
+def test_demo_needs_its_own_tag():
+    assert demo.is_demo("LP Felix#LAS") and demo.is_demo("lpfelix") and demo.is_demo("LPFelix#las")
+    assert not demo.is_demo("LP Felix#EUW")
+    r = client.get("/api/profile", params={"riot_id": "LP Felix#EUW"})
+    assert r.status_code != 200 or not r.json().get("demo")
+
+
 def test_match_ids_cannot_escape_the_demo_folder():
     assert demo.match("../meta") is None

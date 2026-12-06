@@ -12,7 +12,8 @@ DEMO_DIR = os.path.join(ASSETS_DIR, "demo")
 
 
 def _norm(riot_id):
-    return riot_id.partition("#")[0].replace(" ", "").lower()
+    name, _, tag = riot_id.partition("#")
+    return name.replace(" ", "").lower(), tag.strip().lower()
 
 
 def info():
@@ -22,8 +23,13 @@ def info():
 
 
 def is_demo(riot_id):
+    """The demo account, typed with or without its tag (a different tag is another account)."""
     meta = info()
-    return bool(meta) and _norm(riot_id) == _norm(meta["riot_id"])
+    if not meta:
+        return False
+    name, tag = _norm(riot_id)
+    want_name, want_tag = _norm(meta["riot_id"])
+    return name == want_name and tag in ("", want_tag)
 
 
 def profile():

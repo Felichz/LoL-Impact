@@ -24,16 +24,19 @@
   const clean = (p: Picks) => Object.fromEntries(Object.entries(p).filter(([, v]) => v)) as Partial<Picks>;
 
   // automatic evaluation, with a short debounce so it doesn't fire on every keystroke
+  // only the latest board's answer is shown: an older one arriving late (or after Clear) is dropped
   let timer: ReturnType<typeof setTimeout>;
+  let seq = 0;
   $effect(() => {
     const b = clean(blue), r = clean(red);
     clearTimeout(timer);
-    if (!Object.keys(b).length && !Object.keys(r).length) { result = null; return; }
+    const my = ++seq;
+    if (!Object.keys(b).length && !Object.keys(r).length) { result = null; error = ""; busy = false; return; }
     timer = setTimeout(async () => {
       busy = true;
-      try { result = await api.draft(b, r); error = ""; }
-      catch (e) { error = e instanceof Error ? i18n.server(e.message) : i18n.t.common.unknownError; }
-      finally { busy = false; }
+      try { const res = await api.draft(b, r); if (my === seq) { result = res; error = ""; } }
+      catch (e) { if (my === seq) error = e instanceof Error ? i18n.server(e.message) : i18n.t.common.unknownError; }
+      finally { if (my === seq) busy = false; }
     }, 180);
   });
 
@@ -172,12 +175,12 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: var(--splash) 70% 22% / 560px auto no-repeat;
+    background: var(--splash) 70% 22% / max(100%, 560px) auto no-repeat;
     opacity: 0.16;
-    -webkit-mask-image: linear-gradient(90deg, transparent 25%, #000 85%);
-    mask-image: linear-gradient(90deg, transparent 25%, #000 85%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 25%, #000 80%);
+    mask-image: linear-gradient(90deg, transparent 25%, #000 80%);
   }
-  .val { display: grid; grid-template-columns: 1fr 56px; align-items: center; column-gap: 10px; }
+  .val { display: grid; grid-template-columns: 1fr 56px; align-items: center; column-gap: 10px; row-gap: 0; padding-top: 14px; }
   .v { font-size: 18px; font-weight: 500; text-align: right; color: var(--c-ink); }
   .v.slack { color: var(--ink-3); }
   .cls { grid-column: 1 / -1; display: inline-flex; align-items: center; font-size: 12px; color: var(--ink-3); }

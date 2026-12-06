@@ -61,9 +61,12 @@ class AppState {
     this.riotId = d.riot_id;
     this.region = d.region;
     this.profile = null;
-    if (this.route.view !== "partidas") this.go("partidas");
+    this.go("partidas");
     this.loadProfile();
   }
+
+  #req = 0;
+  #loaded = "";   // "riot id|region" of the profile on screen
 
   async loadHealth() {
     try { this.health = await api.health(); this.healthError = false; }
@@ -73,6 +76,8 @@ class AppState {
   async loadProfile() {
     const rid = this.riotId.trim();
     if (!rid) return;
+    const my = ++this.#req;
+    const stale = () => my !== this.#req;
     save("riotId", rid);
     save("region", this.region);
     this.profileStatus = "loading";
@@ -81,6 +86,9 @@ class AppState {
     const name = rid.split("#")[0].trim();
     // the Riot API can take almost a minute: show the last saved view meanwhile
     const key = `profile:${rid.toLowerCase()}:${this.region}`;
+    // another account: never leave the previous one's games on screen
+    if (this.#loaded !== `${rid.toLowerCase()}|${this.region}`) this.profile = null;
+    this.#loaded = `${rid.toLowerCase()}|${this.region}`;
     if (!this.profile) {
       try {
         const cached = JSON.parse(load(key) || "null") as Profile | null;
@@ -89,11 +97,14 @@ class AppState {
     }
     // with nothing saved, games show up one by one as they arrive
     const partial = !this.profile;
+    // on the two-column layout the first game opens beside the list; on a phone the list comes first
     const openFirst = (id?: string) => {
-      if (id && this.route.view === "partidas" && !this.route.matchId) this.go("partidas", id);
+      if (id && matchMedia("(min-width: 961px)").matches && this.route.view === "partidas" && !this.route.matchId)
+        this.go("partidas", id);
     };
     try {
       const p = await api.profileStream(rid, this.region, (ev) => {
+        if (stale()) return;
         if (ev.type === "start") this.progress = { done: 0, total: ev.total };
         if (ev.type !== "match") return;
         this.progress = { done: ev.done, total: ev.total };
@@ -105,13 +116,16 @@ class AppState {
         this.profile.matches.push(ev.entry);
         openFirst(ev.entry.match_id);
       });
+      if (stale()) return;
       this.profile = p;
       save(key, JSON.stringify(p));
-      this.loadedName = name;
+      // the name as the server knows it (the demo accepts "lpfelix" for "LP Felix")
+      this.loadedName = (p.riot_id || rid).split("#")[0].trim();
       this.profileStatus = "ok";
       this.progress = null;
       openFirst(p.matches[0]?.match_id);
     } catch (e) {
+      if (stale()) return;
       this.progress = null;
       this.profileStatus = "error";
       const t = i18n.t;

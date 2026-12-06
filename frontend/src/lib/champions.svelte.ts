@@ -12,8 +12,10 @@ class Champions {
   failed = $state(false);
   #loadedLang: Lang | null = null;
   #loading = false;
+  #want: Lang | null = null;
 
   async ensure(lang: Lang) {
+    this.#want = lang;
     if (this.#loadedLang === lang || this.#loading) return;
     this.#loading = true;
     try {
@@ -31,6 +33,8 @@ class Champions {
       this.failed = true;
     } finally {
       this.#loading = false;
+      // the language changed while this one loaded: load the one wanted now
+      if (this.#want && this.#want !== this.#loadedLang && !this.failed) this.ensure(this.#want);
     }
   }
 
