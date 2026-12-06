@@ -35,6 +35,8 @@ class Champions {
   }
 
   name(id: string) { return this.byId[id] ?? id; }
+  /** Wide loading-screen art (no version in the path). */
+  splash(id: string) { return `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${id}_0.jpg`; }
   icon(id: string) {
     return this.version ? `https://ddragon.leagueoflegends.com/cdn/${this.version}/img/champion/${id}.png` : "";
   }

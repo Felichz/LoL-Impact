@@ -138,26 +138,27 @@
   </div>
 {:else if data && v}
   <article class="detail">
-    <header class="intro">
+    <header class="intro card" class:won={win === true} class:lost={win === false}
+      style:--splash={me ? `url(${champions.splash(me.champ)})` : "none"}>
       <h1 class="display title">
         {#if me}{t.matchDetail.yourChamp(champions.name(me.champ))}{:else}{t.matchDetail.matchFallback(data.match_id)}{/if}
       </h1>
       <p class="meta label">
         {#if me}<span class="res" class:w={me.win}>{t.common[me.win ? "win" : "loss"]}</span>
-          · {t.common.role[myRole] ?? ""} · <span class="num">{me.kda.join(" / ")}</span> ·{/if}
-        {data.duration_min} {t.matchDetail.minSuffix} · {t.matchDetail.patch} {data.patch}
+          <span>{t.common.role[myRole] ?? ""}</span><span class="num kda">{me.kda.join(" / ")}</span>{/if}
+        <span>{data.duration_min} {t.matchDetail.minSuffix}</span><span>{t.matchDetail.patch} {data.patch}</span>
       </p>
       {#if !me}<p class="note">{t.matchDetail.notFoundNote}</p>{/if}
     </header>
 
-    <section class="verdict" aria-live="polite">
+    <section class="verdict card" class:won={win === true} class:lost={win === false} aria-live="polite">
       <p class="headline">{headline}</p>
       <ul class="facts">
         {#each facts as f}<li>{f}</li>{/each}
       </ul>
     </section>
 
-    <section class="chart" aria-labelledby="ch-h">
+    <section class="chart card" aria-labelledby="ch-h">
       <header>
         <h2 id="ch-h" class="sec-title">{t.matchDetail.chartTitle}</h2>
         <p class="hint">{t.matchDetail.chartHint}</p>
@@ -185,7 +186,7 @@
       <WinCondition title={t.winCon.titleMatch} rival={rivalPre} own={ownPre} unit={t.winCon.perGold} />
     {/if}
 
-    <details class="more">
+    <details class="more card">
       <summary>
         <span class="sec-title">{t.matchDetail.details}</span>
         <span class="sub">{t.matchDetail.detailsSub}</span>
@@ -203,53 +204,96 @@
 <style>
   .state { padding: 64px 0; display: grid; place-items: center; gap: 12px; text-align: center; }
   .state.err { place-items: start; text-align: left; }
-  .detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; max-width: 980px; }
+  .detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; max-width: 1000px; }
   .detail > :global(*) { min-width: 0; }
 
-  .intro { display: grid; gap: 10px; }
-  .title { font-size: clamp(38px, 5vw, 64px); text-wrap: balance; }
-  .meta { font-size: 11px; color: var(--ink-2); }
-  .res { color: var(--ink-3); }
-  .res.w { color: var(--red-ink); }
-  .note { font-size: 12.5px; color: var(--ink-3); }
+  /* hero: the champion's art behind the title */
+  .intro {
+    --c: var(--ink-3);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    gap: 12px;
+    align-content: end;
+    min-height: 220px;
+    padding: 28px;
+    border-top: 3px solid var(--c);
+  }
+  .intro.won { --c: var(--ally); }
+  .intro.lost { --c: var(--enemy); }
+  .intro::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: var(--splash) 70% 18% / cover no-repeat;
+  }
+  .intro::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, var(--paper) 22%, color-mix(in srgb, var(--paper) 55%, transparent) 60%, transparent),
+                linear-gradient(0deg, var(--paper), transparent 60%);
+  }
+  .title { font-size: clamp(36px, 4.6vw, 58px); }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 12px; color: var(--ink-2); }
+  .meta .kda { font-size: 13px; color: var(--ink); text-transform: none; letter-spacing: 0; }
+  .res {
+    display: inline-grid; place-items: center; height: 24px; padding: 0 10px;
+    font-family: var(--font-sans); font-weight: 700; letter-spacing: 0.06em;
+    color: #fff; background: var(--enemy); border-radius: 4px;
+  }
+  .res.w { background: var(--ally); }
+  .note { font-size: 13px; color: var(--ink-3); }
 
-  .verdict { display: grid; gap: 14px; padding: 22px 24px; background: var(--paper); border-style: solid; border-width: 1px 1px 1px 0; border-color: var(--rule); border-radius: var(--radius); position: relative; }
-  .verdict::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--red); }
-  .headline { font-size: clamp(22px, 2.6vw, 30px); line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); text-wrap: balance; }
+  .verdict {
+    --c: var(--accent);
+    display: grid; gap: 14px; padding: 24px 26px;
+    border-left: 3px solid var(--c);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--c) 10%, transparent), transparent 60%), var(--paper);
+  }
+  .verdict.won { --c: var(--ally); }
+  .verdict.lost { --c: var(--enemy); }
+  .headline { font-size: clamp(22px, 2.6vw, 30px); line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); text-wrap: balance; }
   .facts { list-style: none; padding: 0; display: grid; gap: 8px; }
   .facts li { position: relative; padding-left: 20px; font-size: 15px; line-height: 1.5; color: var(--ink-2); max-width: 68ch; }
-  .facts li::before { content: ""; position: absolute; left: 2px; top: 11px; width: 9px; height: 1px; background: var(--red); }
+  .facts li::before { content: ""; position: absolute; left: 3px; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
 
-  .chart { display: grid; gap: 14px; }
+  .chart { display: grid; gap: 14px; padding: 22px 24px; }
   .chart header { display: grid; gap: 6px; }
-  .hint { font-size: 13px; color: var(--ink-3); }
-  .readout { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding-top: 12px; border-top: 1px solid var(--rule); }
-  .readout p { flex: 1 1 280px; font-size: 14px; color: var(--ink-2); min-width: 0; }
+  .hint { font-size: 13.5px; color: var(--ink-3); }
+  .readout { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding-top: 14px; border-top: 1px solid var(--rule); }
+  .readout p { flex: 1 1 280px; font-size: 14.5px; color: var(--ink-2); min-width: 0; }
   .readout b { color: var(--ink); font-weight: 600; }
   .readout .sub { color: var(--ink-3); }
   .chip {
-    display: inline-flex; align-items: center; gap: 7px; height: 24px; padding: 0 10px;
-    font-family: var(--font-mono); font-stretch: 87.5%; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase;
-    color: var(--paper); background: var(--red-ink); border-radius: 2px;
+    display: inline-flex; align-items: center; height: 26px; padding: 0 10px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--ally-ink); background: var(--ally-wash); border-radius: 4px;
   }
-  .chip.behind { background: var(--ink); }
-  .chip.even { background: transparent; color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--ash); }
-  .threat { flex: 1 1 100%; order: 3; font-size: 14px; color: var(--ink-2); padding-left: 12px; box-shadow: inset 1px 0 0 var(--red); }
+  .chip.behind { color: var(--enemy-ink); background: var(--enemy-wash); }
+  .chip.even { color: var(--ink-2); background: var(--paper-2); }
+  .threat { flex: 1 1 100%; order: 3; font-size: 14px; color: var(--ink-2); padding-left: 12px; box-shadow: inset 2px 0 0 var(--enemy); }
   .nav { display: flex; gap: 8px; }
-  .nav .btn { --h: 32px; height: 32px; font-size: 10px; padding: 0 12px; --ghost-bg: var(--ground); }
+  .nav .btn { --h: 34px; font-size: 12px; padding: 0 12px; }
 
-  .more { border-top: 1px solid var(--rule-strong); padding-top: 18px; }
+  .more { padding: 18px 24px; }
   .more summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; cursor: pointer; list-style: none; }
   .more summary::-webkit-details-marker { display: none; }
-  .more summary .sec-title::after { content: "+"; margin-left: 10px; color: var(--red-ink); }
+  .more summary .sec-title::after { content: "+"; margin-left: 10px; color: var(--accent-ink); }
   .more[open] summary .sec-title::after { content: "−"; }
-  .more summary .sub { font-size: 13px; color: var(--ink-3); }
-  .more summary:hover .sec-title { color: var(--red-ink); }
-  .more-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; padding-top: 26px; }
-  .accuracy { font-size: 13.5px; color: var(--ink-2); }
+  .more summary .sub { font-size: 13.5px; color: var(--ink-3); }
+  .more summary:hover .sec-title { color: var(--accent-ink); }
+  .more-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; padding-top: 24px; }
+  .accuracy { font-size: 14px; color: var(--ink-2); }
 
   @media (max-width: 640px) {
+    .intro { padding: 20px 18px; min-height: 180px; }
     .verdict { padding: 18px 16px; }
+    .chart { padding: 16px; }
+    .more { padding: 14px 16px; }
     .nav { width: 100%; }
     .nav .btn { flex: 1; justify-content: center; }
   }

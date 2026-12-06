@@ -27,6 +27,6 @@
 {/if}
 
 <style>
-  .pattern { display: grid; gap: 10px; padding-top: 18px; border-top: 1px solid var(--rule-strong); }
+  .pattern { display: grid; gap: 10px; padding: 18px 20px; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius-lg); }
   p { font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
 </style>

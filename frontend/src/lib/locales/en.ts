@@ -34,6 +34,7 @@ export const en = {
   },
 
   onboard: {
+    kicker: "League of Legends · ranked solo queue",
     titleLine1: "What moved",
     titleLine2: "your games",
     lead: "Enter your Riot ID and see, for each of your recent ranked games, which lane decided it and how your team's chance to win moved minute by minute.",
@@ -186,6 +187,7 @@ export const en = {
   },
 
   liveView: {
+    kicker: "During the game",
     title: "Live",
     intro: "Detects your ongoing game and tells you which early kills matter most. One kill counts as a 600-gold swing in lane (+300 for the killer, −300 for the victim), without plates or XP.",
     detect: "Detect game",
@@ -210,6 +212,10 @@ export const en = {
 
   draftView: {
     title: "Draft",
+    kicker: "Before the game",
+    unitLine: "Win chance per 1,000 gold lead",
+    emptyTitle: "No champions yet",
+    emptyBody: "Pick them one by one above, or fill both teams at random to see what the model says.",
     intro: "Pick the champions of both teams. For each one you'll see how much a 1,000-gold lead on that champion raises their team's chance to win. It's measured by class (role + type), not by the specific champion.",
     clearDraft: "Clear draft",
     randomDraft: "Random draft",
@@ -240,6 +246,7 @@ export const en = {
     confirmed: "confirmed",
     range: (lo: string, hi: string) => `between ${lo} and ${hi}`,
     perGold: "win chance per 1,000 gold",
+    valuesAre: "Values are",
     perKills: "win chance if they go 2-0",
     loading: "Reading the champions…",
     threat: (min: number, champ: string, lane: string, gold: string, ch: string) =>

@@ -26,9 +26,9 @@
 
 <style>
   .role { display: inline-flex; align-items: center; gap: 7px; }
-  .frame { fill: none; stroke: var(--ash-soft); stroke-width: 1; }
+  .frame { fill: none; stroke: var(--rule-strong); stroke-width: 1; }
   .rod { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   .thin { fill: none; stroke: var(--ash); stroke-width: 1; stroke-dasharray: 1.5 1.5; }
   .node { fill: var(--paper); stroke: var(--ink); stroke-width: 1.2; }
-  .txt { font-family: var(--font-mono); font-stretch: 87.5%; font-size: 11.5px; color: var(--ink-2); }
+  .txt { font-size: 13.5px; font-weight: 500; color: var(--ink-2); }
 </style>

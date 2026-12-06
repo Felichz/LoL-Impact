@@ -26,7 +26,7 @@
 
   const mMin = $derived(Math.min(...points.map((p) => p.m)));
   const mMax = $derived(Math.max(...points.map((p) => p.m)));
-  const mEnd = $derived(mMax + (win == null ? 1 : 3.2));
+  const mEnd = $derived(mMax + (win == null ? 1 : narrow ? 5.5 : 4.6));
   const x = (m: number) => PL + ((m - (mMin - 1)) / (mEnd - (mMin - 1))) * (W - PL - PR);
   const y = (p: number) => PT + (1 - p) * (H - PT - PB);
 
@@ -86,8 +86,9 @@
   <svg width={W} height={H} viewBox="0 0 {W} {H}" role="group" aria-label={t.aria}>
     <!-- your-team-ahead half -->
     <rect x={PL} y={PT} width={W - PL - PR} height={y(0.5) - PT} class="ahead" />
-    <text x={PL + 8} y={PT + 13} class="half">↑ {t.yourTeamAhead}</text>
-    <text x={PL + 8} y={H - PB - 7} class="half">↓ {t.rivalAhead}</text>
+    <rect x={PL} y={y(0.5)} width={W - PL - PR} height={H - PB - y(0.5)} class="behind" />
+    <text x={PL + 10} y={PT + 16} class="half ally">↑ {t.yourTeamAhead}</text>
+    <text x={PL + 10} y={H - PB - 9} class="half enemy">↓ {t.rivalAhead}</text>
 
     {#each [0, 0.25, 0.75, 1] as g}
       <line x1={PL} x2={W - PR} y1={y(g)} y2={y(g)} class="grid" />
@@ -112,7 +113,7 @@
     {#if last && win != null}
       <line x1={last.cx} y1={last.cy} x2={x(mEnd)} y2={finalY} class="final" />
       <circle cx={x(mEnd)} cy={finalY} r="4.5" class="final-node" class:won={win} />
-      <text x={x(mEnd)} y={win ? finalY + 20 : finalY - 12} class="final-lbl" text-anchor="end">{t.resultAt(win, duration)}</text>
+      <text x={x(mEnd)} y={H - PB + 19} class="final-lbl" class:won={win} text-anchor="end">{t.resultAt(win, duration)}</text>
     {/if}
 
     <polyline points={nodes.map((n) => `${n.cx},${n.cy}`).join(" ")} class="line" />
@@ -144,28 +145,32 @@
 <style>
   .tl { width: 100%; min-width: 0; }
   svg { display: block; overflow: visible; font-family: var(--font-mono); font-stretch: 87.5%; user-select: none; }
-  .ahead { fill: var(--red-wash); opacity: 0.45; }
-  .half { font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--ink-3); }
-  .grid { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 2 4; }
-  .ylbl, .xlbl { font-size: 10.5px; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
-  .xlbl.sel { fill: var(--red-ink); }
-  .b95 { fill: var(--ash); opacity: 0.16; }
-  .b50 { fill: var(--ash); opacity: 0.22; }
-  .axis { stroke: var(--red); stroke-width: 1; stroke-dasharray: 5 4; }
-  .guide { stroke: var(--red); stroke-width: 1; opacity: 0.35; }
-  .final { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 4; }
-  .final-node { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
-  .final-node.won { fill: var(--ink); }
-  .final-lbl { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; fill: var(--ink-2); }
-  .line { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
-  .val { font-size: 11.5px; fill: var(--ink-2); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--ground); stroke-width: 4px; }
-  .val.sel { font-size: 14px; fill: var(--red-ink); font-weight: 500; }
+  .ahead { fill: var(--ally-wash); }
+  .behind { fill: var(--enemy-wash); opacity: 0.6; }
+  .half { font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+  .half.ally { fill: var(--ally-ink); }
+  .half.enemy { fill: var(--enemy-ink); }
+  .grid { stroke: var(--rule); stroke-width: 1; }
+  .ylbl, .xlbl { font-size: 11px; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .xlbl.sel { fill: var(--accent-ink); }
+  .b95 { fill: var(--ink); opacity: 0.07; }
+  .b50 { fill: var(--ink); opacity: 0.1; }
+  .axis { stroke: var(--ash); stroke-width: 1; stroke-dasharray: 5 4; }
+  .guide { stroke: var(--accent); stroke-width: 1; opacity: 0.5; }
+  .final { stroke: var(--ink-3); stroke-width: 1.2; stroke-dasharray: 3 4; }
+  .final-node { fill: var(--enemy); stroke: var(--paper); stroke-width: 2; }
+  .final-node.won { fill: var(--ally); }
+  .final-lbl { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; fill: var(--enemy-ink); }
+  .final-lbl.won { fill: var(--ally-ink); }
+  .line { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .val { font-size: 12px; fill: var(--ink-2); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--paper); stroke-width: 4px; }
+  .val.sel { font-size: 15px; fill: var(--accent-ink); font-weight: 600; }
   .node { cursor: pointer; outline: none; }
   .hit { fill: transparent; }
   .ring { fill: var(--paper); stroke: var(--ink); stroke-width: 2.4; transition: stroke 0.2s; }
   .core { fill: var(--ink); }
-  .halo { fill: none; stroke: var(--red); stroke-width: 1; }
-  .node:hover .ring, .node.sel .ring { stroke: var(--red); }
-  .node.sel .core { fill: var(--red); }
-  .node:focus-visible .ring { stroke: var(--red); stroke-width: 3.4; }
+  .halo { fill: var(--accent-wash); stroke: var(--accent); stroke-width: 1; }
+  .node:hover .ring, .node.sel .ring { stroke: var(--accent); }
+  .node.sel .core { fill: var(--accent); }
+  .node:focus-visible .ring { stroke: var(--accent); stroke-width: 3.4; }
 </style>

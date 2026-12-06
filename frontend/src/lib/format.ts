@@ -23,3 +23,6 @@ export function interval(lo95: number, hi95: number, z: number) {
 export const chance = (pp: number, d = 0) => `${signed(pp, d)}%`;
 /** Gold lead in thousands: "+2.2k". */
 export const goldK = (k: number) => `${signed(k, 1)}k`;
+
+/** First letter in upper case (server notes come in lower case). */
+export const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);

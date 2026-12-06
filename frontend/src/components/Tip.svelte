@@ -49,13 +49,13 @@
     border-radius: 50%;
     border: 1px solid var(--ash);
     font-family: var(--font-mono);
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 600;
     color: var(--ink-3);
     line-height: 1;
     transition: border-color 0.15s, color 0.15s;
   }
-  .q:hover, .q:focus-visible { border-color: var(--red); color: var(--red-ink); }
+  .q:hover, .q:focus-visible { border-color: var(--accent); color: var(--accent-ink); }
   .inline {
     text-align: inherit;
     text-decoration: underline dotted var(--ash);
@@ -68,8 +68,9 @@
     width: max-content;
     max-width: min(300px, 80vw);
     padding: 10px 12px;
-    background: var(--ink);
-    color: var(--paper);
+    background: var(--paper-2);
+    color: var(--ink);
+    border: 1px solid var(--rule-strong);
     font: 400 12.5px/1.5 var(--font-sans);
     text-transform: none;
     letter-spacing: 0;
@@ -90,7 +91,7 @@
     top: 100%;
     width: 1px;
     height: 9px;
-    background: var(--red);
+    background: var(--accent);
   }
   .bubble.below::after { top: auto; bottom: 100%; }
   @keyframes tip-in { from { opacity: 0; } }

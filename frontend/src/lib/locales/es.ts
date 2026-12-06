@@ -34,6 +34,7 @@ export const es = {
   },
 
   onboard: {
+    kicker: "League of Legends · clasificatoria solo/dúo",
     titleLine1: "Qué movió",
     titleLine2: "tus partidas",
     lead: "Escribe tu Riot ID y mira, en cada una de tus clasificatorias recientes, qué línea la decidió y cómo se movió la probabilidad de ganar de tu equipo minuto a minuto.",
@@ -186,6 +187,7 @@ export const es = {
   },
 
   liveView: {
+    kicker: "Durante la partida",
     title: "En vivo",
     intro: "Detecta tu partida en curso y te dice qué kills tempranas importan más. Una kill cuenta como 600 de oro de diferencia en la línea (+300 quien mata, −300 quien muere), sin placas ni experiencia.",
     detect: "Detectar partida",
@@ -210,6 +212,10 @@ export const es = {
 
   draftView: {
     title: "Draft",
+    kicker: "Antes de la partida",
+    unitLine: "Prob. de ganar por cada 1.000 de oro de ventaja",
+    emptyTitle: "Todavía no hay campeones",
+    emptyBody: "Elígelos uno por uno arriba, o llena los dos equipos al azar para ver qué dice el modelo.",
     intro: "Elige los campeones de los dos equipos. Para cada uno verás cuánto sube la probabilidad de ganar de su equipo con 1.000 de oro de ventaja en ese campeón. Se mide por clase (posición + tipo), no por el campeón concreto.",
     randomDraft: "Draft al azar",
     randomTeam: "Equipo al azar",
@@ -240,6 +246,7 @@ export const es = {
     confirmed: "confirmado",
     range: (lo: string, hi: string) => `entre ${lo} y ${hi}`,
     perGold: "de prob. de ganar por cada 1.000 de oro",
+    valuesAre: "Los valores son puntos",
     perKills: "de prob. de ganar si va 2-0",
     loading: "Leyendo los campeones…",
     threat: (min: number, champ: string, lane: string, gold: string, ch: string) =>

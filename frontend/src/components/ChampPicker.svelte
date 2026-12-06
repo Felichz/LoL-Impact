@@ -85,7 +85,7 @@
   .clear {
     display: grid; place-items: center; width: 26px; height: 26px; color: var(--ink-3); border-radius: 2px;
   }
-  .clear:hover { color: var(--red-ink); background: var(--paper-2); }
+  .clear:hover { color: var(--accent-ink); background: var(--paper-2); }
   .menu {
     position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px);
     list-style: none; padding: 4px; margin: 0;
@@ -93,5 +93,5 @@
     box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.35);
   }
   li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; font-size: 13.5px; cursor: pointer; border-radius: 2px; }
-  li.on { background: var(--paper-2); color: var(--red-ink); }
+  li.on { background: var(--paper-2); color: var(--accent-ink); }
 </style>

@@ -45,16 +45,16 @@
 <style>
   .matrix { display: grid; gap: 10px; }
   .prose { font-size: 13px; }
-  .grid { display: grid; gap: 2px; padding: 14px; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius); overflow-x: auto; }
+  .grid { display: grid; gap: 2px; padding: 14px; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius-lg); overflow-x: auto; }
   .row { display: grid; grid-template-columns: 96px repeat(var(--n, 6), minmax(44px, 1fr)); align-items: center; gap: 4px; }
-  .row.label { font-size: 10px; margin-bottom: 4px; }
+  .row.label { font-size: 11px; margin-bottom: 4px; }
   .mh { font: inherit; letter-spacing: inherit; color: var(--ink-3); padding: 4px 0; text-align: center; border-bottom: 1px solid transparent; }
   .mh:hover { color: var(--ink); }
-  .mh.on { color: var(--red-ink); border-bottom-color: var(--red); }
-  .cell { position: relative; height: 26px; display: grid; place-items: center; font-size: 11.5px; border-radius: 2px; overflow: hidden; }
-  .cell i { position: absolute; left: 50%; bottom: 3px; height: 2px; width: calc(var(--w) / 2); background: var(--red); }
-  .cell i.neg { left: auto; right: 50%; }
+  .mh.on { color: var(--accent-ink); border-bottom-color: var(--accent); }
+  .cell { position: relative; height: 26px; display: grid; place-items: center; font-size: 12px; border-radius: 2px; overflow: hidden; }
+  .cell i { position: absolute; left: 50%; bottom: 3px; height: 2px; width: calc(var(--w) / 2); background: var(--ally); }
+  .cell i.neg { left: auto; right: 50%; background: var(--enemy); }
   .cell.slack { color: var(--ink-3); }
   .cell.slack i { background: var(--ash); }
-  .cell.on { background: var(--red-wash); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--red) 35%, transparent); }
+  .cell.on { background: var(--accent-wash); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent); }
 </style>

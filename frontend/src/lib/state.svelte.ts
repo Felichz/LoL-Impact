@@ -25,7 +25,7 @@ class AppState {
   // ?rid=Nombre%23TAG&region=LAS permite compartir el enlace de un perfil
   riotId = $state(new URLSearchParams(location.search).get("rid") ?? load("riotId"));
   region = $state(new URLSearchParams(location.search).get("region") ?? load("region", "LAS"));
-  theme = $state<"system" | "light" | "dark">((load("theme") as "light" | "dark") || "system");
+  theme = $state<"light" | "dark">(load("theme") === "light" ? "light" : "dark");
 
   health = $state<Health | null>(null);
   healthError = $state(false);
@@ -45,11 +45,10 @@ class AppState {
     location.hash = matchId ? `#/${view}/${encodeURIComponent(matchId)}` : `#/${view}`;
   }
 
-  setTheme(t: "system" | "light" | "dark") {
+  setTheme(t: "light" | "dark") {
     this.theme = t;
-    save("theme", t === "system" ? null : t);
-    if (t === "system") delete document.documentElement.dataset.theme;
-    else document.documentElement.dataset.theme = t;
+    save("theme", t);
+    document.documentElement.dataset.theme = t;
   }
 
   async loadHealth() {

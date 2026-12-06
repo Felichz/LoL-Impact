@@ -30,12 +30,12 @@
 
 <style>
   .loader { display: grid; justify-items: center; gap: 12px; }
-  .axis { stroke: var(--red); stroke-dasharray: 4 3; }
+  .axis { stroke: var(--accent); stroke-dasharray: 4 3; }
   .line { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
   .ring { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; }
   .bar {
     width: 220px; height: 2px;
-    background: linear-gradient(var(--red), var(--red)) left / calc(var(--f) * 100%) 100% no-repeat, var(--rule);
+    background: linear-gradient(var(--accent), var(--accent)) left / calc(var(--f) * 100%) 100% no-repeat, var(--rule);
     transition: background-size 0.4s var(--ease-out);
   }
   .sub { font-size: 12.5px; color: var(--ink-3); max-width: 42ch; text-align: center; }

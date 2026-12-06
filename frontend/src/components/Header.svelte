@@ -2,11 +2,10 @@
   import { app, type View } from "../lib/state.svelte";
   import { REGIONS } from "../lib/api";
   import { i18n, type Lang } from "../lib/i18n.svelte";
-  import Rod from "./Rod.svelte";
 
   const t = $derived(i18n.t);
   const NAV: View[] = ["partidas", "vivo", "draft"];
-  const nextTheme = { system: "light", light: "dark", dark: "system" } as const;
+  const nextTheme = { light: "dark", dark: "light" } as const;
   const nextLang: Record<Lang, Lang> = { en: "es", es: "en" };
 
   function submit(e: SubmitEvent) {
@@ -38,7 +37,7 @@
     {#if app.healthError}<span class="dot"></span>{t.header.serverDown}{/if}
   </div>
 
-  <form class="profile" onsubmit={submit} class:hidden={app.route.view === "partidas" && !app.profile && app.profileStatus !== "loading"}>
+  <form class="profile" onsubmit={submit} class:hidden={(app.route.view === "partidas" && !app.profile && app.profileStatus !== "loading") || (app.health?.claves_vivas === 0 && !app.profile)}>
     <label class="sr-only" for="rid">{t.header.riotId}</label>
     <input id="rid" class="field rid" placeholder={t.header.riotIdPlaceholder} autocomplete="off" spellcheck="false"
       bind:value={app.riotId} />
@@ -47,7 +46,7 @@
       {#each REGIONS as r}<option>{r}</option>{/each}
     </select>
     <button class="btn" type="submit" disabled={!app.riotId.trim() || app.profileStatus === "loading"}>
-      {app.profileStatus === "loading" ? t.header.loading : t.header.load}<Rod />
+      {app.profileStatus === "loading" ? t.header.loading : t.header.load}
     </button>
   </form>
 
@@ -74,114 +73,74 @@
     display: flex;
     align-items: center;
     gap: 28px;
-    padding: 12px var(--gutter);
-    background: color-mix(in srgb, var(--ground) 90%, transparent);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--rule-strong);
+    padding: 10px var(--gutter);
+    background: color-mix(in srgb, var(--ground) 82%, transparent);
+    backdrop-filter: blur(12px) saturate(1.2);
+    border-bottom: 1px solid var(--rule);
   }
   .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
   .brand .rod { stroke: var(--ink); stroke-width: 3.6; stroke-linecap: round; fill: none; }
-  .brand .cord { stroke: var(--red); stroke-width: 1.3; fill: none; }
+  .brand .cord { stroke: var(--accent); stroke-width: 1.6; fill: none; }
   .brand .joint { fill: var(--ground); }
-  .word {
-    font-family: var(--font-mono);
-    font-stretch: 81%;
-    font-size: 17px;
-    font-weight: 400;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-  }
-  .word b { font-weight: 400; color: var(--ink-2); }
+  .word { font-family: var(--font-sans); font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+  .word b { font-weight: 700; color: var(--accent-ink); }
 
-  nav { display: flex; gap: 4px; }
+  nav { display: flex; gap: 2px; padding: 3px; background: var(--paper); border: 1px solid var(--rule); border-radius: 999px; }
   nav a {
-    position: relative;
-    padding: 8px 12px;
-    font-family: var(--font-mono);
-    font-stretch: 87.5%;
-    font-size: 11.5px;
-    font-weight: 450;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    padding: 6px 14px;
+    font-size: 14px;
+    font-weight: 550;
     color: var(--ink-2);
     text-decoration: none;
-    transition: color 0.15s;
+    border-radius: 999px;
+    transition: color 0.15s, background 0.15s;
   }
-  nav a:hover { color: var(--ink); }
-  nav a.active { color: var(--red-ink); }
-  nav a.active::after {
-    content: "";
-    position: absolute;
-    left: 12px;
-    right: 12px;
-    bottom: -13px;
-    height: 1px;
-    background: var(--red);
-  }
-  nav a.active::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    bottom: -16px;
-    width: 7px;
-    height: 7px;
-    margin-left: -3.5px;
-    border-radius: 50%;
-    background: var(--red);
-  }
+  nav a:hover { color: var(--ink); background: var(--paper-2); }
+  nav a.active { color: var(--on-accent); background: var(--accent); }
 
   .status {
     margin-left: auto;
     display: flex;
     align-items: center;
     gap: 8px;
-    font-family: var(--font-mono);
-    font-stretch: 87.5%;
-    font-size: 10.5px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--enemy-ink);
     white-space: nowrap;
   }
-  .status { color: var(--red-ink); }
-  .status .dot { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--red); }
+  .status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--enemy); }
 
   .profile { display: flex; gap: 6px; }
   .profile.hidden { display: none; }
-  .rid { width: 190px; }
-  .reg { width: 78px; padding-right: 6px; }
+  .rid { width: 200px; }
+  .reg { width: 80px; padding-right: 6px; }
 
   .theme, .lang {
     display: flex;
     align-items: center;
     gap: 6px;
-    height: 38px;
-    padding: 0 4px;
-    font-family: var(--font-mono);
-    font-stretch: 87.5%;
-    font-size: 10.5px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--ink-3);
+    height: 36px;
+    padding: 0 10px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--ink-2);
+    border-radius: var(--radius);
   }
-  .theme:hover, .lang:hover { color: var(--ink); }
-  .lang { padding: 0 6px; }
+  .theme:hover, .lang:hover { color: var(--ink); background: var(--paper-2); }
 
   @media (max-width: 1180px) {
     .top { flex-wrap: wrap; row-gap: 10px; gap: 18px; }
     .profile { order: 5; width: 100%; justify-content: flex-end; }
     .rid { flex: 0 1 300px; width: auto; }
-    nav a.active::after, nav a.active::before { display: none; }
-    nav a.active { text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 6px; }
   }
   @media (max-width: 640px) {
-    .top { position: static; gap: 10px 14px; }
+    .top { position: static; gap: 10px 8px; }
     .profile { justify-content: stretch; }
     .rid { flex: 1; min-width: 0; }
     .profile .btn { padding: 0 12px; }
-    .profile .btn :global(.rod) { display: none; }
-    nav { order: 4; width: 100%; justify-content: space-between; border-top: 1px solid var(--rule); padding-top: 6px; }
-    .status { font-size: 9.5px; }
+    nav { order: 4; width: 100%; justify-content: space-between; }
+    nav a { flex: 1; text-align: center; }
     .theme span { display: none; }
   }
 </style>

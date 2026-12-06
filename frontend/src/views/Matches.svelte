@@ -2,11 +2,11 @@
   import { app } from "../lib/state.svelte";
   import { REGIONS } from "../lib/api";
   import { i18n } from "../lib/i18n.svelte";
+  import { champions } from "../lib/champions.svelte";
   import Loader from "../components/Loader.svelte";
   import MatchDetail from "../components/MatchDetail.svelte";
   import MatchList from "../components/MatchList.svelte";
   import PatternNote from "../components/PatternNote.svelte";
-  import Rod from "../components/Rod.svelte";
   import Timeline from "../components/Timeline.svelte";
 
   const t = $derived(i18n.t);
@@ -36,7 +36,8 @@
 {#if app.profileStatus === "idle" || (app.profileStatus === "error" && !app.profile)}
   <section class="onboard">
     <div class="copy">
-      <h1 class="display">{t.onboard.titleLine1}<br />{t.onboard.titleLine2}</h1>
+      <p class="label kicker">{t.onboard.kicker}</p>
+      <h1 class="display">{t.onboard.titleLine1}<br /><span class="hl">{t.onboard.titleLine2}</span></h1>
       <p class="lead">{t.onboard.lead}</p>
       <p class="lead-fine">{t.onboard.leadFine}</p>
       <form class="load" onsubmit={submit}>
@@ -46,7 +47,7 @@
           <select class="field" bind:value={app.region} aria-label={t.onboard.region}>
             {#each REGIONS as r}<option>{r}</option>{/each}
           </select>
-          <button class="btn" type="submit" disabled={!app.riotId.trim()}>{t.onboard.cta}<Rod /></button>
+          <button class="btn" type="submit" disabled={!app.riotId.trim()}>{t.onboard.cta}</button>
         </div>
       </form>
       {#if app.health && app.health.claves_vivas === 0}
@@ -62,7 +63,7 @@
         {/each}
       </ul>
     </div>
-    <figure class="sample">
+    <figure class="sample card" style:--splash="url({champions.splash('Jinx')})">
       <Timeline points={SAMPLE} bind:selected={sampleSel} duration={31} win={true} />
       <figcaption class="label">{t.onboard.sampleCaption}</figcaption>
     </figure>
@@ -114,100 +115,98 @@
 <style>
   .onboard {
     display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    gap: clamp(32px, 6vw, 96px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 80px);
     align-items: center;
-    padding: clamp(24px, 6vh, 72px) 0;
+    padding: clamp(16px, 5vh, 56px) 0;
   }
-  .copy { display: grid; gap: 22px; }
-  h1 { font-size: clamp(46px, 6.4vw, 92px); line-height: 1.04; }
+  .copy { display: grid; gap: 20px; }
+  .kicker { color: var(--accent-ink); }
+  h1 { font-size: clamp(44px, 6vw, 84px); }
+  .hl { color: var(--accent-ink); }
   .lead { font-size: 17px; line-height: 1.55; color: var(--ink-2); max-width: 48ch; text-wrap: pretty; }
-  .load { display: grid; gap: 8px; margin-top: 6px; }
+  .lead-fine { font-size: 13px; color: var(--ink-3); max-width: 60ch; margin-top: -8px; }
+  .load { display: grid; gap: 8px; margin-top: 4px; }
   .load .row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .load .field { height: 44px; font-size: 14px; }
+  .load .field { height: 46px; font-size: 15px; }
   .load input { flex: 1 1 220px; }
-  .load .btn { height: 44px; }
-  .err { font-size: 13.5px; color: var(--red-ink); max-width: 60ch; }
-  .points { list-style: none; padding: 0; display: grid; gap: 8px; margin-top: 8px; border-top: 1px solid var(--rule); padding-top: 18px; }
-  .points li { font-size: 13.5px; color: var(--ink-2); padding-left: 20px; position: relative; }
-  .points li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 9px; height: 1px; background: var(--red); }
+  .load .btn { --h: 46px; }
+  .err { font-size: 14px; color: var(--enemy-ink); max-width: 60ch; }
+  .points { list-style: none; padding: 0; display: grid; gap: 10px; margin-top: 6px; }
+  .points li { font-size: 14px; color: var(--ink-2); padding-left: 22px; position: relative; }
+  .points li::before { content: ""; position: absolute; left: 3px; top: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
   .points b { color: var(--ink); font-weight: 600; }
-  .sample { display: grid; gap: 10px; max-width: 560px; justify-self: end; width: 100%; }
+
+  .sample {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    gap: 12px;
+    width: 100%;
+    padding: 24px 24px 18px;
+  }
+  .sample::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--splash) 60% 20% / cover no-repeat;
+    opacity: 0.16;
+    -webkit-mask-image: linear-gradient(180deg, #000, transparent 75%);
+    mask-image: linear-gradient(180deg, #000, transparent 75%);
+  }
   .sample figcaption { text-align: center; }
 
   .center { min-height: 50vh; display: grid; place-items: center; }
 
   .banner {
     margin-bottom: 20px;
-    padding: 10px 14px;
-    font-size: 13px;
+    padding: 12px 16px;
+    font-size: 14px;
     color: var(--ink-2);
-    background: repeating-linear-gradient(-45deg, transparent 0 6px, var(--red-wash) 6px 12px), var(--paper);
-    border: 1px solid color-mix(in srgb, var(--red) 40%, transparent);
+    background: var(--accent-wash);
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
     border-radius: var(--radius);
   }
-  .nokeys { max-width: 60ch; }
-  .nokeys a { color: var(--red-ink); font-weight: 600; }
-  .banner b { color: var(--red-ink); font-weight: 600; }
+  .nokeys { max-width: 60ch; margin: 0; }
+  .nokeys a { color: var(--accent-ink); font-weight: 600; }
+  .banner b { color: var(--accent-ink); font-weight: 600; }
 
   .refresh { display: grid; gap: 8px; margin-bottom: 18px; max-width: 520px; }
   .refresh .label { display: flex; align-items: center; gap: 10px; color: var(--ink-2); }
-  .refresh .bar { height: 2px; background: linear-gradient(var(--red), var(--red)) left / calc(var(--f) * 100%) 100% no-repeat, var(--rule); transition: background-size 0.4s var(--ease-out); }
-  .lead-fine { font-size: 13px; color: var(--ink-3); max-width: 60ch; margin-top: -12px; }
-  .spin { width: 18px; height: 1px; background: var(--red); transform-origin: left; animation: tense 1.2s var(--ease-out) infinite alternate; }
+  .refresh .bar { height: 3px; border-radius: 2px; background: linear-gradient(var(--accent), var(--accent)) left / calc(var(--f) * 100%) 100% no-repeat, var(--rule); transition: background-size 0.4s var(--ease-out); }
+  .spin { width: 18px; height: 2px; background: var(--accent); transform-origin: left; animation: tense 1.2s var(--ease-out) infinite alternate; }
   @keyframes tense { from { transform: scaleX(0.2); } to { transform: scaleX(1); } }
 
   .split {
     --railw: var(--rail);
-    --gap: 56px;
-    position: relative;
+    --gap: 40px;
     display: grid;
     grid-template-columns: var(--railw) minmax(0, 1fr);
     gap: var(--gap);
     align-items: start;
   }
-  /* frame: vertical rule between rail and canvas, anchored to the header with a red node */
-  .split::before {
-    content: "";
-    position: absolute;
-    left: calc(var(--railw) + var(--gap) / 2);
-    top: calc(-1 * clamp(24px, 4vh, 44px));
-    bottom: -72px;
-    width: 1px;
-    background: var(--rule);
-  }
-  .split::after {
-    content: "";
-    position: absolute;
-    left: calc(var(--railw) + var(--gap) / 2 - 3.5px);
-    top: calc(-1 * clamp(24px, 4vh, 44px) - 4px);
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--red);
-  }
   .rail {
     position: sticky;
-    top: 86px;
+    top: 78px;
     display: grid;
-    gap: 36px;
-    max-height: calc(100dvh - 110px);
+    gap: 24px;
+    max-height: calc(100dvh - 100px);
     overflow-y: auto;
-    padding: 4px 8px 24px 8px;
-    margin-left: -8px;
+    padding: 4px 6px 24px;
+    margin-left: -6px;
     scrollbar-width: thin;
   }
   .main { min-width: 0; }
   .back { display: none; margin-bottom: 18px; text-decoration: none; color: var(--ink-2); }
 
   @media (max-width: 1180px) {
-    .split { --railw: 320px; --gap: 40px; }
+    .split { --railw: 320px; --gap: 28px; }
   }
   @media (max-width: 960px) {
     .onboard { grid-template-columns: minmax(0, 1fr); }
-    .sample { justify-self: stretch; }
     .split { grid-template-columns: minmax(0, 1fr); }
-    .split::before, .split::after { display: none; }
     .rail { position: static; max-height: none; overflow: visible; }
     .split.has-detail .rail { display: none; }
     .split:not(.has-detail) .main { display: none; }

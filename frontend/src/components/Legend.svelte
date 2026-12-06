@@ -36,11 +36,11 @@
   .fine { font-size: 12px; color: var(--ink-3); max-width: 90ch; }
   .line { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
   .ring { fill: var(--paper); stroke: var(--ink); stroke-width: 1.8; }
-  .b95 { fill: var(--ash); opacity: 0.2; }
-  .b50 { fill: var(--ash); opacity: 0.35; }
-  .axis { stroke: var(--red); stroke-dasharray: 4 3; }
-  .sure { stroke: var(--red); stroke-width: 2.2; stroke-linecap: round; }
-  .dot { fill: var(--red); }
+  .b95 { fill: var(--ink); opacity: 0.08; }
+  .b50 { fill: var(--ink); opacity: 0.14; }
+  .axis { stroke: var(--ash); stroke-dasharray: 4 3; }
+  .sure { stroke: var(--ally); stroke-width: 2.2; stroke-linecap: round; }
+  .dot { fill: var(--ally); }
   .unsure { fill: none; stroke: var(--ash); stroke-width: 1.4; stroke-dasharray: 3 2.5; }
   .hollow { fill: var(--paper); stroke: var(--ash); stroke-width: 1.3; }
 </style>

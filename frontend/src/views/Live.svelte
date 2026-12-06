@@ -7,7 +7,6 @@
   import ChampIcon from "../components/ChampIcon.svelte";
   import ForceBar from "../components/ForceBar.svelte";
   import Loader from "../components/Loader.svelte";
-  import Rod from "../components/Rod.svelte";
   import WinCondition from "../components/WinCondition.svelte";
   import type { WCEntry } from "../lib/story";
 
@@ -51,15 +50,15 @@
 </script>
 
 
-{#snippet row(x: LiveEntry, i: number)}
+{#snippet row(x: LiveEntry, i: number, tone: "ally" | "enemy")}
   <li class="row">
     <span class="rank num">{i + 1}</span>
-    <ChampIcon id={x.champ} size={32} />
+    <ChampIcon id={x.champ} size={36} />
     <span class="who">
       <span class="nm">{champions.name(x.champ)}</span>
       <span class="cls">{tc.role[x.role] ?? x.role} · {x.tags.join(" · ") || tc.noClass}</span>
     </span>
-    <ForceBar value={x.kill2} se={x.se_kill2} max={MAX} confirmed={x.identificado} />
+    <ForceBar value={x.kill2} se={x.se_kill2} max={MAX} confirmed={x.identificado} {tone} oneSided />
     <span class="vals">
       <span class="num v" class:slack={!x.identificado}>{chance(x.kill2)}</span>
       <span class="sub">± {(1.96 * x.se_kill2).toFixed(1)}</span>
@@ -69,10 +68,13 @@
 
 <section class="live">
   <header class="head">
-    <h1 class="display">{t.title}</h1>
-    <p class="prose">{t.intro}</p>
+    <div class="intro">
+      <p class="label kicker">{t.kicker}</p>
+      <h1 class="display">{t.title}</h1>
+      <p class="prose">{t.intro}</p>
+    </div>
     <button class="btn" type="button" onclick={detect} disabled={!app.riotId.trim() || status === "loading"}>
-      {status === "loading" ? t.detecting : t.detect}<Rod />
+      {status === "loading" ? t.detecting : t.detect}
     </button>
   </header>
 
@@ -104,12 +106,12 @@
       <h2 class="sec-title">{t.allTitle}</h2>
       <div class="groups">
         <div>
-          <h3 class="label">{t.rivalTitle}</h3>
-          <ol class="rows">{#each rivals as x, i}{@render row(x, i)}{/each}</ol>
+          <h3 class="team-name enemy">{t.rivalTitle}</h3>
+          <ol class="rows">{#each rivals as x, i}{@render row(x, i, "enemy")}{/each}</ol>
         </div>
         <div>
-          <h3 class="label">{t.teamTitle}</h3>
-          <ol class="rows">{#each allies as x, i}{@render row(x, i)}{/each}</ol>
+          <h3 class="team-name ally">{t.teamTitle}</h3>
+          <ol class="rows">{#each allies as x, i}{@render row(x, i, "ally")}{/each}</ol>
         </div>
       </div>
     </section>
@@ -119,33 +121,38 @@
 
 <style>
   .live { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; }
-  .head { display: grid; grid-template-columns: auto 1fr auto; gap: 12px 40px; align-items: end; }
-  .head h1 { font-size: clamp(44px, 5.5vw, 76px); }
-  .head .prose { font-size: 14.5px; padding-bottom: 6px; }
-  .head .btn { margin-bottom: 6px; }
-  .empty { display: grid; gap: 14px; padding: 32px 0; border-top: 1px solid var(--rule-strong); }
-  .preview { display: grid; gap: 12px; max-width: 900px; margin-top: 10px; opacity: 0.6; filter: grayscale(0.4); pointer-events: none; }
+  .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 40px; }
+  .intro { display: grid; gap: 10px; max-width: 70ch; }
+  .kicker { color: var(--accent-ink); }
+  .head h1 { font-size: clamp(40px, 5vw, 64px); }
+  .head .prose { font-size: 15px; }
+  .empty { display: grid; gap: 14px; padding: 4px 0; }
+  .team-name { font-size: 14px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 8px; }
+  .team-name.ally { color: var(--ally-ink); }
+  .team-name.enemy { color: var(--enemy-ink); }
+  .preview { display: grid; gap: 12px; max-width: 980px; margin-top: 10px; opacity: 0.7; pointer-events: none; }
   .center { min-height: 30vh; display: grid; place-items: center; }
-  .err { color: var(--red-ink); font-size: 14px; max-width: 70ch; }
+  .err { color: var(--enemy-ink); font-size: 14px; max-width: 70ch; }
   .meta { display: flex; align-items: center; gap: 8px; color: var(--ink-2); }
-  .meta .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); animation: pulse 1.6s ease-in-out infinite; }
+  .meta .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--enemy); animation: pulse 1.6s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: 0.3; } }
 
   ol { list-style: none; padding: 0; }
 
-  .all { display: grid; gap: 14px; padding-top: 22px; border-top: 1px solid var(--rule-strong); }
+  .all { display: grid; gap: 14px; }
   .groups { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 56px); }
   .groups h3 { margin-bottom: 6px; }
-  .rows { border-top: 1px solid var(--rule-strong); }
+  .rows { padding: 4px 16px; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+  .row:last-child { border-bottom: 0; }
   .row {
     display: grid;
-    grid-template-columns: 18px 32px minmax(110px, 1fr) minmax(100px, 1.2fr) 70px;
+    grid-template-columns: 18px 36px minmax(110px, 1fr) minmax(100px, 1.2fr) 70px;
     gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--rule);
   }
   .rank { font-size: 11px; color: var(--ink-3); }
   .who { display: grid; min-width: 0; line-height: 1.3; }
   .nm { font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cls { font-size: 11.5px; color: var(--ink-3); }
+  .cls { font-size: 12px; color: var(--ink-3); }
   .vals { display: grid; text-align: right; }
   .v { font-size: 15px; }
   .v.slack { color: var(--ink-3); }
