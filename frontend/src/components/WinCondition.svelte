@@ -93,7 +93,9 @@
   @media (max-width: 640px) {
     .lead { padding: 16px; }
     .list { padding: 4px 12px; }
-    .list li { grid-template-columns: 40px 1fr auto; }
+    .list li { grid-template-columns: 40px minmax(0, 1fr) auto; }
+    .sub { white-space: normal; flex-wrap: wrap; justify-content: flex-end; }
+    .nm { white-space: normal; flex-wrap: wrap; }
     .list li.mk { margin: 0 -12px; padding-left: 12px; padding-right: 12px; }
     .list li :global(.fb) { grid-column: 2 / -1; grid-row: 2; }
   }

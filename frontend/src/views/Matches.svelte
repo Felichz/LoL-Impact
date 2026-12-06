@@ -141,7 +141,7 @@
   .copy { display: grid; gap: 20px; }
   .kicker { color: var(--accent-ink); }
   h1 { font-size: clamp(44px, 6vw, 84px); }
-  .hl { color: var(--accent-ink); }
+  .hl { color: var(--ally-ink); }
   .lead { font-size: 17px; line-height: 1.55; color: var(--ink-2); max-width: 48ch; text-wrap: pretty; }
   .lead-fine { font-size: 13px; color: var(--ink-3); max-width: 60ch; margin-top: -8px; }
   .load { display: grid; gap: 8px; margin-top: 4px; }

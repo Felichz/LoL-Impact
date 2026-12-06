@@ -135,7 +135,7 @@
     {#if game.demo}
       <p class="banner" role="status"><b>{i18n.t.matches.demoTitle}</b> · {t.demoBody(day(game.captured ?? "", i18n.lang))}</p>
     {/if}
-    <p class="meta label"><span class="dot"></span>{t.metaLine(game.gameMode, game.minutos)}</p>
+    <p class="meta label"><span class="dot"></span><span class="txt">{t.metaLine(t.modeName(game.gameMode), Math.floor(game.minutos))}</span></p>
 
     <WinCondition title={i18n.t.winCon.titleLive} rival={toWC(rivals)} own={toWC(allies)} unit={i18n.t.winCon.perKills} />
 
@@ -167,7 +167,7 @@
   .team-name { font-size: 14px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 8px; }
   .team-name.ally { color: var(--ally-ink); }
   .team-name.enemy { color: var(--enemy-ink); }
-  .preview { display: grid; gap: 12px; max-width: 980px; margin-top: 10px; opacity: 0.7; pointer-events: none; }
+  .preview { display: grid; gap: 12px; max-width: 980px; margin-top: 10px; pointer-events: none; }
   .center { min-height: 30vh; display: grid; place-items: center; }
   .banner {
     padding: 12px 16px; font-size: 14px; color: var(--ink-2);
@@ -177,8 +177,9 @@
   .demo-offer { display: grid; gap: 12px; max-width: 70ch; }
   .demo-offer p { margin: 0; color: var(--ink); }
   .err { color: var(--enemy-ink); font-size: 14px; max-width: 70ch; }
-  .meta { display: flex; align-items: center; gap: 8px; color: var(--ink-2); }
-  .meta .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--enemy); animation: pulse 1.6s ease-in-out infinite; }
+  .meta { display: flex; align-items: flex-start; gap: 8px; color: var(--ink-2); }
+  .meta .txt { min-width: 0; }
+  .meta .dot { flex: none; width: 8px; height: 8px; margin-top: 0.4em; border-radius: 50%; background: var(--accent); animation: pulse 1.6s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: 0.3; } }
 
   ol { list-style: none; padding: 0; }

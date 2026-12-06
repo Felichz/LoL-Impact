@@ -41,6 +41,7 @@
   .tip { position: relative; display: inline-flex; vertical-align: middle; }
   .trigger { cursor: help; }
   .q {
+    position: relative;
     display: inline-grid;
     place-items: center;
     width: 15px;
@@ -55,6 +56,8 @@
     line-height: 1;
     transition: border-color 0.15s, color 0.15s;
   }
+  /* invisible hit area around the 15px circle */
+  .q::after { content: ""; position: absolute; inset: -12px; }
   .q:hover, .q:focus-visible { border-color: var(--accent); color: var(--accent-ink); }
   .inline {
     text-align: inherit;

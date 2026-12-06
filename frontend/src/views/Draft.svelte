@@ -35,7 +35,7 @@
     timer = setTimeout(async () => {
       busy = true;
       try { const res = await api.draft(b, r); if (my === seq) { result = res; error = ""; } }
-      catch (e) { if (my === seq) error = e instanceof Error ? i18n.server(e.message) : i18n.t.common.unknownError; }
+      catch (e) { if (my === seq) result = null; if (my === seq) error = e instanceof Error ? i18n.server(e.message) : i18n.t.common.unknownError; }
       finally { if (my === seq) busy = false; }
     }, 180);
   });
@@ -121,7 +121,7 @@
 
   {#if error}<p class="err" role="alert">{error}</p>{/if}
 
-  {#if result && (result.red.length || result.blue.length)}
+  {#if result && result.red.length}
     <WinCondition title={i18n.t.winCon.titleDraft} rival={toWC(result.red)} own={toWC(result.blue)} unit={i18n.t.winCon.perGold} />
   {:else}
     <button class="empty card" type="button" onclick={() => randomize("both")}>
@@ -178,8 +178,10 @@
     background: var(--splash) 70% 22% / max(100%, 560px) auto no-repeat;
     opacity: 0.14;
     /* art between the name and the figures, fading to paper under both */
-    -webkit-mask-image: linear-gradient(90deg, transparent 20%, #000 50%, transparent 92%);
-    mask-image: linear-gradient(90deg, transparent 20%, #000 50%, transparent 92%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 20%, #000 50%, transparent 92%), linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent 20%, #000 50%, transparent 92%), linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent);
+    mask-composite: intersect;
   }
   :global([data-theme="light"]) .slot.filled::before { opacity: 0.09; filter: saturate(0.6);
   }

@@ -9,6 +9,7 @@ export const en = {
     winChance: "win chance",
     sure: "sure",
     notSure: "not sure",
+    noEffect: "no effect",
     notSureTip: "The margin of error includes zero: the real effect could be nothing. Read it as a hint, not a fact.",
   },
 
@@ -79,7 +80,7 @@ export const en = {
     inverse: (w: string, l: string) =>
       `You reach min 10 with ${w} gold over the lobby average in your wins and ${l} in your losses: falling behind early hasn't been what costs you games.`,
     unclear: (w: string, l: string) =>
-      `You reach min 10 with ${w} gold over the lobby average in your wins and ${l} in your losses. With this many games that difference isn't clear: your games seem to be decided later.`,
+      `You reach min 10 with ${w} gold over the lobby average in your wins and ${l} in your losses. With this many games that difference isn't clear.`,
   },
 
   matchList: {
@@ -127,7 +128,7 @@ export const en = {
     patch: "patch",
     notFoundNote: "We couldn't find the loaded profile in this game, so it's shown from the blue side.",
     chartTitle: "Chance to win, minute by minute",
-    chartHint: "The grey band is the model's margin of error. Click a point to see that minute.",
+    chartHint: "The grey band is the model's margin of error. Tap or click a point to see that minute.",
     readout: (m: number, p: string) => `Min ${m}: ${p} chance your team wins`,
     range: (lo: string, hi: string) => `between ${lo} and ${hi}`,
     change: (delta: string, m: number) => `${delta} since min ${m}`,
@@ -142,7 +143,7 @@ export const en = {
 
   lanes: {
     title: (min: number) => `What weighed most · min ${min}`,
-    intro: "How much each lane added to or took from your team's chance to win, based on its gold lead over the opposite lane. Click another minute on the chart to compare.",
+    intro: "How much each lane added to or took from your team's chance to win, based on its gold lead over the opposite lane. Tap or click another minute on the chart to compare.",
     gold: (g: string) => `${g} gold`,
     yourLane: "your lane",
     noData: "no data",
@@ -217,6 +218,7 @@ export const en = {
     rivalTitle: "Rival team",
     teamTitle: "Your team",
     ifTwoKills: "win chance if they win their lane 2-0",
+    modeName: (m: string) => m === "CLASSIC" ? "Summoner's Rift" : m.charAt(0).toUpperCase() + m.slice(1).toLowerCase(),
     metaLine: (mode: string, min: number) => `${mode} · min ${min} · effect by class, measured at min 8`,
     fine: "Each champion's role is inferred from its tags and can be wrong on unusual picks.",
   },
@@ -249,7 +251,7 @@ export const en = {
     titleLive: "Their win condition",
     and: "and",
     marksman: (who: string, n: number) =>
-      `${n > 1 ? `Their marksmen, ${who}, are the confirmed win conditions` : `Their marksman, ${who}, is the confirmed win condition`}. Marksmen are the one class the model confirms turns gold into wins faster: about 2 to 5 points more per 1,000 gold than the rest of their role. Don't let them get ahead.`,
+      `${n > 1 ? `Their marksmen, ${who}, are the confirmed win conditions` : `Their marksman, ${who}, is the confirmed win condition`}. Marksmen are the one class the model confirms turns gold into wins faster: about 2% to 5% more per 1,000 gold than the rest of their role. Don't let them get ahead.`,
     noMarksman: "No enemy lane stands out: the model can't tell their gold leads apart, so deny gold wherever it's cheapest for you.",
     ownMarksman: (champ: string, n: number) => n > 1
       ? `On your side, ${champ} are the ones to feed: your marksmen's gold converts best.`

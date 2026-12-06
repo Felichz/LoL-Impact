@@ -172,7 +172,7 @@
           <span class="chip" class:even={standing === "even"} class:behind={standing === "behind"}>{t.matchDetail.state[standing]}</span>
           <p>
             <b>{t.matchDetail.readout(cur.m, pct(cur.p))}</b>
-            <span class="sub">({t.matchDetail.range(pct(cur.lo), pct(cur.hi))}){#if prev}{" · "}{t.matchDetail.change(chance((cur.p - prev.p) * 100), prev.m)}{/if}</span>
+            <span class="sub">({t.matchDetail.range(pct(cur.lo), pct(cur.hi))}){#if prev}{" · "}<span class="nw">{t.matchDetail.change(chance((cur.p - prev.p) * 100), prev.m)}</span>{/if}</span>
           </p>
           <p class="threat">{threat}</p>
           <div class="nav">
@@ -271,6 +271,7 @@
   .readout p { flex: 1 1 280px; font-size: 14.5px; color: var(--ink-2); min-width: 0; }
   .readout b { color: var(--ink); font-weight: 600; }
   .readout .sub { color: var(--ink-3); }
+  .readout .nw { white-space: nowrap; }
   .chip {
     display: inline-flex; align-items: center; height: 26px; padding: 0 10px;
     font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;

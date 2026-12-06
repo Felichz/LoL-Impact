@@ -9,6 +9,7 @@ export const es = {
     winChance: "de probabilidad de ganar",
     sure: "seguro",
     notSure: "no seguro",
+    noEffect: "sin efecto",
     notSureTip: "El margen de error incluye el cero: el efecto real podría ser nulo. Tómalo como una pista, no como un hecho.",
   },
 
@@ -29,7 +30,7 @@ export const es = {
   },
 
   footer: {
-    disclaimer: "LoLImpact no está afiliado ni respaldado por Riot Games. League of Legends es propiedad de Riot Games, Inc.",
+    disclaimer: "LoLImpact no cuenta con el respaldo de Riot Games y no refleja las opiniones de Riot Games ni de nadie involucrado oficialmente en la producción o gestión de League of Legends. League of Legends y Riot Games son marcas comerciales o marcas registradas de Riot Games, Inc.",
     modelInfo: "Modelo v3 · SoloQ Esmeralda+ LAS, parches 16.16–16.19 · atribuciones correlacionales, no causales",
   },
 
@@ -79,7 +80,7 @@ export const es = {
     inverse: (w: string, l: string) =>
       `Llegas al min 10 con ${w} de oro sobre el promedio de la partida en tus victorias y ${l} en tus derrotas: ir atrás temprano no es lo que te está costando partidas.`,
     unclear: (w: string, l: string) =>
-      `Llegas al min 10 con ${w} de oro sobre el promedio de la partida en tus victorias y ${l} en tus derrotas. Con estas partidas esa diferencia no es clara: tus partidas parecen definirse más tarde.`,
+      `Llegas al min 10 con ${w} de oro sobre el promedio de la partida en tus victorias y ${l} en tus derrotas. Con estas partidas esa diferencia no es clara.`,
   },
 
   matchList: {
@@ -94,7 +95,7 @@ export const es = {
       decidedLate: "Se definió tarde",
     } as Record<string, string>,
     storyTip: "Cada etiqueta sale de la probabilidad de ganar de tu equipo entre el min 8 y el 20.",
-    noTimeline: "sin timeline",
+    noTimeline: "sin cronología",
   },
 
   verdict: {
@@ -119,7 +120,7 @@ export const es = {
   matchDetail: {
     loading: "Leyendo la partida…",
     loadFailedTitle: "No se pudo cargar la partida",
-    noTimeline: "No hay timeline para esta partida: las claves de la API caducaron y no está en caché.",
+    noTimeline: "No hay cronología para esta partida: las claves de la API caducaron y no está en caché.",
     notCached: "Esta partida no está en caché y Riot no la devolvió.",
     yourChamp: (champ: string) => `Tu ${champ}`,
     matchFallback: (id: string) => `Partida ${id}`,
@@ -151,7 +152,7 @@ export const es = {
   matrix: {
     title: "Cada línea, minuto a minuto",
     intro: "Probabilidad de ganar que cada línea sumó (+) o restó (−). En gris: el modelo no está seguro.",
-    corner: "prob. de ganar",
+    corner: "probabilidad de ganar",
   },
 
   timeline: {
@@ -216,15 +217,16 @@ export const es = {
     allTitle: "Todos los campeones de la partida",
     rivalTitle: "Equipo rival",
     teamTitle: "Tu equipo",
-    ifTwoKills: "de prob. de ganar si gana su línea 2-0",
+    ifTwoKills: "de probabilidad de ganar si gana su línea 2-0",
+    modeName: (m: string) => m === "CLASSIC" ? "Grieta del Invocador" : m.charAt(0).toUpperCase() + m.slice(1).toLowerCase(),
     metaLine: (mode: string, min: number) => `${mode} · min ${min} · efecto por clase, medido en el min 8`,
-    fine: "El rol de cada campeón se infiere de sus tags y puede fallar en picks poco habituales.",
+    fine: "El rol de cada campeón se infiere de sus etiquetas y puede fallar en elecciones poco habituales.",
   },
 
   draftView: {
     title: "Draft",
     kicker: "Antes de la partida",
-    unitLine: "Prob. de ganar por cada 1.000 de oro de ventaja",
+    unitLine: "Probabilidad de ganar por cada 1.000 de oro de ventaja",
     emptyTitle: "Todavía no hay campeones",
     emptyBody: "Elígelos uno por uno arriba, o llena los dos equipos al azar para ver qué dice el modelo.",
     intro: "Elige los campeones de los dos equipos. Para cada uno verás cuánto sube la probabilidad de ganar de su equipo con 1.000 de oro de ventaja en ese campeón. Se mide por clase (posición + tipo), no por el campeón concreto.",
@@ -249,7 +251,7 @@ export const es = {
     titleLive: "Su win condition",
     and: "y",
     marksman: (who: string, n: number) =>
-      `${n > 1 ? `Sus tiradores, ${who}, son las win conditions confirmadas` : `Su tirador, ${who}, es la win condition confirmada`}. Los tiradores son la única clase que el modelo confirma que convierte el oro en victorias más rápido: unos 2 a 5 puntos más por cada 1.000 de oro que el resto de su rol. ${n > 1 ? "No los dejes ponerse adelante." : "No lo dejes ponerse adelante."}`,
+      `${n > 1 ? `Sus tiradores, ${who}, son las win conditions confirmadas` : `Su tirador, ${who}, es la win condition confirmada`}. Los tiradores son la única clase que el modelo confirma que convierte el oro en victorias más rápido: entre 2% y 5% más por cada 1.000 de oro que el resto de su rol. ${n > 1 ? "No los dejes ponerse adelante." : "No lo dejes ponerse adelante."}`,
     noMarksman: "Ninguna línea rival se destaca: el modelo no puede distinguir sus ventajas de oro, así que niega oro donde te salga más barato.",
     ownMarksman: (champ: string, n: number) => n > 1
       ? `De tu lado, ${champ} son a quienes conviene alimentar: el oro de tus tiradores es el que mejor rinde.`
@@ -259,12 +261,12 @@ export const es = {
     rest: "Fuera de los tiradores, estos valores están demasiado cerca para ordenarlos: sus rangos se pisan.",
     confirmed: "confirmado",
     range: (lo: string, hi: string) => `entre ${lo} y ${hi}`,
-    perGold: "de prob. de ganar por cada 1.000 de oro",
-    valuesAre: "Los valores son puntos",
-    perKills: "de prob. de ganar si gana su línea 2-0 (dos kills tempranas, ninguna muerte)",
+    perGold: "probabilidad de ganar por cada 1.000 de oro",
+    valuesAre: "Los valores son",
+    perKills: "probabilidad de ganar si gana su línea 2-0 (dos kills tempranas, ninguna muerte)",
     loading: "Leyendo los campeones…",
     threat: (min: number, champ: string, lane: string, gold: string, ch: string) =>
-      `Mayor amenaza en el min ${min}: ${champ} (${lane}), ${gold} de oro arriba del ${lane} de tu equipo, ${ch} para tu equipo.`,
+      `Mayor amenaza en el min ${min}: ${champ} (${lane}), ${gold} de oro de ventaja sobre la línea ${lane} de tu equipo, ${ch} para tu equipo.`,
     noThreat: (min: number) => `En el min ${min} ninguna línea rival iba arriba de la tuya.`,
   },
 

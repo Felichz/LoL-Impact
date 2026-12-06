@@ -135,6 +135,7 @@
         onkeydown={(e) => onKey(e, n.i)}
       >
         <circle cx={n.cx} cy={n.cy} r="18" class="hit" />
+        <circle cx={n.cx} cy={n.cy} r="15" class="focus-ring" />
         {#if sel}<circle cx={n.cx} cy={n.cy} r="11" class="halo" />{/if}
         <circle cx={n.cx} cy={n.cy} r="6.5" class="ring" />
         <circle cx={n.cx} cy={n.cy} r="2.3" class="core" />
@@ -173,5 +174,7 @@
   .halo { fill: var(--accent-wash); stroke: var(--accent); stroke-width: 1; }
   .node:hover .ring, .node.sel .ring { stroke: var(--accent); }
   .node.sel .core { fill: var(--accent); }
+  .focus-ring { fill: none; stroke: var(--accent); stroke-width: 2; opacity: 0; }
+  .node:focus-visible .focus-ring { opacity: 1; }
   .node:focus-visible .ring { stroke: var(--accent); stroke-width: 3.4; }
 </style>

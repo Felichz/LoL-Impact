@@ -10,6 +10,7 @@
   let { lanes, minute, myRole, max }: { lanes: LaneEffect[]; minute: number; myRole: string; max: number } = $props();
 
   const t = $derived(i18n.t);
+  const none = (pp: number) => Math.round(pp) === 0;
   const ranked = $derived([...lanes].sort((a, b) => Math.abs(b.pp) - Math.abs(a.pp)));
 </script>
 
@@ -28,10 +29,12 @@
             {#if l.role === myRole}<span class="tag-you">{t.lanes.yourLane}</span>{/if}
           </span>
           <span class="gold num" class:dim={l.goldK < 0}>{t.lanes.gold(goldK(l.goldK))}</span>
-          <ForceBar value={l.pp} se={l.se} {max} confirmed={l.sure} />
+          <ForceBar value={l.pp} se={l.se} {max} confirmed={l.sure} tone={none(l.pp) ? "neutral" : "auto"} />
           <span class="eff">
-            <span class="v num" class:slack={!l.sure}>{chance(l.pp)}</span>
-            {#if l.sure}
+            <span class="v num" class:slack={!l.sure || none(l.pp)}>{chance(l.pp)}</span>
+            {#if none(l.pp)}
+              <span class="state slack">{t.common.noEffect}</span>
+            {:else if l.sure}
               <span class="state">{t.common.sure}</span>
             {:else}
               <span class="state slack">{t.common.notSure}<Tip text={t.common.notSureTip} /></span>

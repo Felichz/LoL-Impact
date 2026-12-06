@@ -83,8 +83,10 @@
   }
   .nm { font-weight: 550; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .clear {
-    display: grid; place-items: center; width: 26px; height: 26px; color: var(--ink-3); border-radius: 2px;
+    position: relative; display: grid; place-items: center; width: 26px; height: 26px; color: var(--ink-3); border-radius: 2px;
   }
+  .clear::after { content: ""; position: absolute; inset: -8px; }
+  @media (max-width: 640px) { .clear::after { inset: -7px; } }
   .clear:hover { color: var(--accent-ink); background: var(--paper-2); }
   .menu {
     position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px);

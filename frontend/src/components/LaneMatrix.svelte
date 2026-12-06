@@ -20,9 +20,11 @@
     <div class="row label" role="row">
       <span role="columnheader">{t.corner}</span>
       {#each curve as pt, i}
-        <button type="button" role="columnheader" class="mh" class:on={i === selected} onclick={() => (selected = i)}>
-          {pt.landmark}′
-        </button>
+        <span role="columnheader" class="mhc">
+          <button type="button" class="mh" class:on={i === selected} aria-pressed={i === selected} onclick={() => (selected = i)}>
+            {pt.landmark}′
+          </button>
+        </span>
       {/each}
     </div>
     {#each ROLES as r}
@@ -48,7 +50,8 @@
   .grid { display: grid; gap: 2px; padding: 14px; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius-lg); overflow-x: auto; }
   .row { display: grid; grid-template-columns: 96px repeat(var(--n, 6), minmax(44px, 1fr)); align-items: center; gap: 4px; }
   .row.label { font-size: 11px; margin-bottom: 4px; }
-  .mh { font: inherit; letter-spacing: inherit; color: var(--ink-3); padding: 4px 0; text-align: center; border-bottom: 1px solid transparent; }
+  .mhc { display: grid; }
+  .mh { width: 100%; font: inherit; letter-spacing: inherit; color: var(--ink-3); padding: 4px 0; text-align: center; border-bottom: 1px solid transparent; }
   .mh:hover { color: var(--ink); }
   .mh.on { color: var(--accent-ink); border-bottom-color: var(--accent); }
   .cell { position: relative; height: 26px; display: grid; place-items: center; font-size: 12px; border-radius: 2px; overflow: hidden; }

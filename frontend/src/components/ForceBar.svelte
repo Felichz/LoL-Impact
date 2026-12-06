@@ -11,7 +11,7 @@
     oneSided = false,
   }: {
     value: number; se?: number; max: number; confirmed: boolean; height?: number;
-    tone?: "auto" | "ally" | "enemy"; oneSided?: boolean;
+    tone?: "auto" | "ally" | "enemy" | "neutral"; oneSided?: boolean;
   } = $props();
 
   let w = $state(200);
@@ -49,6 +49,7 @@
 <style>
   .fb { width: 100%; min-width: 60px; --c: var(--ally); }
   .fb.enemy { --c: var(--enemy); }
+  .fb.neutral { --c: var(--ink-3); }
   svg { overflow: visible; }
   .track { fill: var(--ash-soft); opacity: 0.6; }
   .axis { stroke: var(--ink-3); stroke-width: 1; }
