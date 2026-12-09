@@ -4,6 +4,7 @@
   import { champions } from "./lib/champions.svelte";
   import { i18n } from "./lib/i18n.svelte";
   import Header from "./components/Header.svelte";
+  import RiftDefs from "./components/RiftDefs.svelte";
   import Matches from "./views/Matches.svelte";
   import Live from "./views/Live.svelte";
   import Draft from "./views/Draft.svelte";
@@ -18,6 +19,7 @@
   });
 </script>
 
+<RiftDefs />
 <Header />
 
 <main>
@@ -30,29 +32,28 @@
   {/if}
 </main>
 
-<footer>
-  <span>{i18n.t.footer.disclaimer}</span>
-  <span>{i18n.t.footer.modelInfo}</span>
+<footer class="small">
+  <p>{i18n.t.footer.disclaimer}</p>
+  <p>{i18n.t.footer.modelInfo}</p>
 </footer>
 
 <style>
   main {
     width: 100%;
-    max-width: 1480px;
+    max-width: 1520px;
     margin: 0 auto;
-    padding: clamp(24px, 4vh, 44px) var(--gutter) 72px;
-    min-height: calc(100dvh - 140px);
+    padding: 20px var(--gutter) 0;
+    min-height: calc(100dvh - 150px);
   }
   footer {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px 24px;
-    max-width: 1480px;
-    margin: 0 auto;
-    padding: 18px var(--gutter) 28px;
-    border-top: 1px solid var(--rule);
-    font-size: 12px;
-    color: var(--ink-3);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 28px;
+    max-width: calc(1520px - 2 * var(--gutter));
+    margin: 48px auto 0;
+    padding: 18px 0 32px;
+    border-top: 2px solid var(--rule);
   }
+  @media (max-width: 1520px) { footer { margin-inline: var(--gutter); } }
+  @media (max-width: 640px) { footer { grid-template-columns: 1fr; } }
 </style>

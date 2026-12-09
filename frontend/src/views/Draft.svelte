@@ -2,14 +2,13 @@
   import { api, ROLES, type DraftEntry, type DraftResult, type Role } from "../lib/api";
   import { champions } from "../lib/champions.svelte";
   import { randomTeam } from "../lib/draftPool";
-  import { cap, chance } from "../lib/format";
+  import { cap } from "../lib/format";
   import { i18n } from "../lib/i18n.svelte";
   import ChampPicker from "../components/ChampPicker.svelte";
-  import ForceBar from "../components/ForceBar.svelte";
-  import RoleGlyph from "../components/RoleGlyph.svelte";
-  import Tip from "../components/Tip.svelte";
-  import WinCondition from "../components/WinCondition.svelte";
-  import type { WCEntry } from "../lib/story";
+  import Rift, { type Pin } from "../components/Rift.svelte";
+  import TeamBoard, { type PickRow } from "../components/TeamBoard.svelte";
+  import WinHead from "../components/WinHead.svelte";
+  import { isMarksman, type WCEntry } from "../lib/story";
 
   type Picks = Record<Role, string>;
   const empty = (): Picks => ({ TOP: "", JUNGLE: "", MIDDLE: "", BOTTOM: "", UTILITY: "" });
@@ -56,156 +55,77 @@
 
   const find = (list: DraftEntry[] | undefined, role: Role, champ: string) =>
     list?.find((x) => x.role === role && x.champ === champ);
-  const MAX = 30;
 
-  const sides = $derived([
-    { key: "blue" as const, title: t.yourTeam },
-    { key: "red" as const, title: t.rival },
-  ]);
+  const rowsOf = (side: "blue" | "red"): PickRow[] => ROLES.map((role) => {
+    const champ = (side === "blue" ? blue : red)[role];
+    const e = champ ? find(result?.[side], role, champ) : undefined;
+    return { key: role, role, champ, tags: e?.tags, value: e?.pp_por_1000g, se: e?.se, sure: e?.identificado };
+  });
+  const pins = $derived((["blue", "red"] as const).flatMap((side) => rowsOf(side).filter((r) => r.champ).map((r): Pin =>
+    ({ champ: r.champ, role: r.role, side, wc: side === "red" && isMarksman({ tags: r.tags ?? [] }) }))));
 
   const toWC = (xs: DraftEntry[] | undefined): WCEntry[] =>
     (xs ?? []).map((x) => ({ champ: x.champ, role: x.role, tags: x.tags, value: x.pp_por_1000g, se: x.se, sure: x.identificado }));
 </script>
 
 <section class="draft">
-  <header class="head">
-    <div class="intro">
-      <p class="label kicker">{t.kicker}</p>
-      <h1 class="display">{t.title}</h1>
-      <p class="prose">{t.intro}</p>
-    </div>
-    <div class="actions">
-      <button class="btn" type="button" onclick={() => randomize("both")}>{t.randomDraft}</button>
-      <button class="btn ghost" type="button" onclick={() => { blue = empty(); red = empty(); }} disabled={!taken.length}>{t.clearDraft}</button>
-    </div>
-  </header>
-
-  <div class="teams">
-    {#each sides as s}
-      {@const picks = s.key === "blue" ? blue : red}
-      <div class="team card {s.key === 'blue' ? 'ally' : 'enemy'}">
-        <div class="team-head">
-          <div>
-            <h2 class="team-name">{s.title}</h2>
-            <p class="unit">{t.unitLine}</p>
-          </div>
-          <button class="btn ghost small" type="button" onclick={() => randomize(s.key)}>{t.randomTeam}</button>
-        </div>
-        <div class="slots">
-          {#each ROLES as role}
-            {@const e = picks[role] ? find(result?.[s.key], role, picks[role]) : undefined}
-            <div class="slot" class:filled={!!picks[role]}
-              style:--splash={picks[role] ? `url(${champions.splash(picks[role])})` : "none"}>
-              <RoleGlyph {role} label />
-              {#if s.key === "blue"}
-                <ChampPicker bind:value={blue[role]} label="{s.title}, {role}" {taken} />
-              {:else}
-                <ChampPicker bind:value={red[role]} label="{s.title}, {role}" {taken} />
-              {/if}
-              <div class="val">
-                {#if e}
-                  <ForceBar value={e.pp_por_1000g} se={e.se} max={MAX} confirmed={e.identificado}
-                    tone={s.key === "blue" ? "ally" : "enemy"} oneSided />
-                  <span class="num v" class:slack={!e.identificado}>{chance(e.pp_por_1000g)}</span>
-                  <span class="cls">{e.tags.join(" · ") || t.noClass}{#if !e.identificado}{" · "}{i18n.t.common.notSure}<Tip text={i18n.t.common.notSureTip} />{/if}</span>
-                {:else if picks[role]}
-                  <span class="cls">{busy ? t.evaluating : ""}</span>
-                {/if}
-              </div>
-            </div>
-          {/each}
-        </div>
+  <div class="top">
+    <div class="say">
+      <div class="title">
+        <h1>{t.title}</h1>
+        <button class="btn" type="button" onclick={() => randomize("both")}>{t.randomDraft}</button>
+        <button class="btn ghost" type="button" onclick={() => { blue = empty(); red = empty(); }} disabled={!taken.length}>{t.clearDraft}</button>
       </div>
-    {/each}
+      {#if result && result.red.length}
+        <WinHead rival={toWC(result.red)} own={toWC(result.blue)} big early />
+      {:else if !taken.length}
+        <p class="huge">{t.emptyTitle}</p>
+        <p class="lede">{t.emptyBody}</p>
+      {:else if !Object.values(red).some(Boolean)}
+        <p class="lede">{t.needRival}</p>
+      {/if}
+      <p class="lede">{t.intro}</p>
+      {#if error}<p class="notice" role="alert">{error}</p>{/if}
+    </div>
+    <figure>
+      <Rift {pins} yourSide="blue" />
+      <figcaption class="small">{i18n.t.rift.captionPins} {t.mapCaption}{#if pins.some((p) => p.wc)}{" "}{i18n.t.rift.dashed}{/if}</figcaption>
+    </figure>
   </div>
 
-  {#if error}<p class="err" role="alert">{error}</p>{/if}
+  <div class="boards">
+    <TeamBoard title={t.yourTeam} unit={t.unitLine} tone="you" rows={rowsOf("blue")}>
+      {#snippet action()}<button class="btn ghost" type="button" onclick={() => randomize("blue")}>{t.randomTeam}</button>{/snippet}
+      {#snippet name(r)}
+        <ChampPicker bind:value={blue[r.role]} label="{t.yourTeam}, {i18n.t.common.role[r.role]}" {taken} />
+        {#if r.champ && r.value == null && busy}<span class="small">{t.evaluating}</span>{/if}
+      {/snippet}
+    </TeamBoard>
+    <TeamBoard title={t.rival} unit={t.unitLine} tone="riv" rows={rowsOf("red")}>
+      {#snippet action()}<button class="btn ghost" type="button" onclick={() => randomize("red")}>{t.randomTeam}</button>{/snippet}
+      {#snippet name(r)}
+        <ChampPicker bind:value={red[r.role]} label="{t.rival}, {i18n.t.common.role[r.role]}" {taken} />
+        {#if r.champ && r.value == null && busy}<span class="small">{t.evaluating}</span>{/if}
+      {/snippet}
+    </TeamBoard>
+  </div>
 
-  {#if result && result.red.length}
-    <WinCondition title={i18n.t.winCon.titleDraft} rival={toWC(result.red)} own={toWC(result.blue)} unit={i18n.t.winCon.perGold} />
-  {:else if !taken.length}
-    <button class="empty card" type="button" onclick={() => randomize("both")}>
-      <span class="sec-title">{t.emptyTitle}</span>
-      <span class="prose">{t.emptyBody}</span>
-    </button>
-  {:else if !Object.values(red).some(Boolean)}
-    <p class="fine">{t.needRival}</p>
-  {/if}
-
-  {#if result}<p class="fine">{cap(i18n.server(result.nota))}.</p>{/if}
+  {#if result}<p class="small fine">{i18n.t.winCon.rest} {cap(i18n.server(result.nota))}.</p>{/if}
 </section>
 
 <style>
-  .draft { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 40px; }
-  .intro { display: grid; gap: 10px; max-width: 70ch; }
-  .kicker { color: var(--accent-ink); }
-  .head h1 { font-size: clamp(40px, 5vw, 64px); }
-  .head .prose { font-size: 15px; }
-  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
-
-  .teams { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .team { --c: var(--ally); --c-ink: var(--ally-ink); --c-wash: var(--ally-wash); overflow: hidden; display: grid; align-content: start; }
-  .team.enemy { --c: var(--enemy); --c-ink: var(--enemy-ink); --c-wash: var(--enemy-wash); }
-  .team-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 16px 18px;
-    background: linear-gradient(90deg, var(--c-wash), transparent 80%);
-    border-top: 3px solid var(--c);
-    border-bottom: 1px solid var(--rule);
-  }
-  .team-name { font-size: 17px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; color: var(--c-ink); }
-  .unit { font-size: 12px; color: var(--ink-3); }
-  .small { --h: 32px; font-size: 12px; padding: 0 12px; }
-
-  .slots { display: grid; }
-  .slot {
-    position: relative;
-    isolation: isolate;
-    display: grid;
-    grid-template-columns: 92px minmax(150px, 1fr) minmax(150px, 1.1fr);
-    gap: 14px;
-    align-items: center;
-    padding: 10px 18px;
-    min-height: 66px;
-    border-bottom: 1px solid var(--rule);
-  }
-  .slot:last-child { border-bottom: 0; }
-  /* the champion's art, faded behind the row */
-  .slot.filled::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--splash) 70% 22% / max(100%, 560px) auto no-repeat;
-    opacity: 0.14;
-    /* art between the name and the figures, fading to paper under both */
-    -webkit-mask-image: linear-gradient(90deg, transparent 20%, #000 50%, transparent 92%), linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent);
-    -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(90deg, transparent 20%, #000 50%, transparent 92%), linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent);
-    mask-composite: intersect;
-  }
-  :global([data-theme="light"]) .slot.filled::before { opacity: 0.09; filter: saturate(0.6);
-  }
-  .val { display: grid; grid-template-columns: 1fr 56px; align-items: center; column-gap: 10px; row-gap: 0; }
-  .slot.filled .val { padding-top: 14px; }
-  .v { font-size: 18px; font-weight: 500; text-align: right; color: var(--c-ink); }
-  .v.slack { color: var(--ink-3); }
-  .cls { grid-column: 1 / -1; display: inline-flex; align-items: center; font-size: 12px; color: var(--ink-3); }
-
-  .empty {
-    display: grid; gap: 8px; justify-items: start; text-align: left; padding: 22px 24px;
-    border-style: dashed; box-shadow: none; background: transparent; transition: border-color 0.2s, background 0.2s;
-  }
-  .empty:hover { border-color: var(--accent); background: var(--accent-wash); }
-  .err { color: var(--enemy-ink); font-size: 14px; }
-  .fine { font-size: 12.5px; color: var(--ink-3); }
-
-  @media (max-width: 1100px) {
-    .teams { grid-template-columns: minmax(0, 1fr); }
-  }
-  @media (max-width: 640px) {
-    .slot { grid-template-columns: 1fr; gap: 8px; padding: 12px 14px; }
-    .team-head { padding: 14px; }
+  .draft { display: grid; gap: 32px; }
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 430px); gap: 28px 40px; align-items: start; }
+  .say { display: grid; gap: 18px; align-content: start; }
+  .title { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  h1 { margin-right: 10px; font-size: 22px; font-weight: 900; line-height: 1; color: var(--ink-2); }
+  .huge { max-width: 18ch; font-size: clamp(34px, 3.8vw, 52px); line-height: 1.02; }
+  .say > .lede:last-of-type { padding-top: 14px; border-top: 2px solid var(--rule); }
+  figcaption { margin-top: 8px; }
+  .boards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 40px; }
+  .fine { max-width: 100ch; }
+  @media (max-width: 1000px) {
+    .top, .boards { grid-template-columns: minmax(0, 1fr); }
+    figure { max-width: 440px; }
   }
 </style>

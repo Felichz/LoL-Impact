@@ -21,12 +21,13 @@
 
 {#if text}
   <section class="pattern" aria-labelledby="pn-h">
-    <h2 id="pn-h" class="sec-title">{t.title} <Tip text={t.tip} /></h2>
+    <h2 id="pn-h">{t.title}<Tip text={t.tip} /></h2>
     <p>{text}</p>
   </section>
 {/if}
 
 <style>
-  .pattern { display: grid; gap: 10px; padding: 18px 20px; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius-lg); }
-  p { font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+  .pattern { display: grid; gap: 6px; padding-top: 12px; border-top: 2px solid var(--rule); }
+  h2 { font-size: 16px; font-weight: 800; line-height: 1.2; }
+  p { font-size: 13.5px; line-height: 1.4; color: var(--ink-2); max-width: 70ch; }
 </style>

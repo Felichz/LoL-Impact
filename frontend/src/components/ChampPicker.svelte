@@ -36,7 +36,6 @@
 <div class="cp">
   {#if value}
     <div class="chosen">
-      <ChampIcon id={value} size={30} />
       <span class="nm">{champions.name(value)}</span>
       <button type="button" class="clear" aria-label={t.remove(champions.name(value), label)}
         onclick={() => { value = ""; queueMicrotask(() => input?.focus()); }}>
@@ -78,22 +77,15 @@
 <style>
   .cp { position: relative; min-width: 0; }
   .field { width: 100%; }
-  .chosen {
-    display: flex; align-items: center; gap: 10px; height: 38px;
-  }
-  .nm { font-weight: 550; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .clear {
-    position: relative; display: grid; place-items: center; width: 26px; height: 26px; color: var(--ink-3); border-radius: 2px;
-  }
+  .chosen { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+  .nm { min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .clear { position: relative; display: grid; place-items: center; width: 26px; height: 26px; color: var(--ink-3); }
   .clear::after { content: ""; position: absolute; inset: -8px; }
-  @media (max-width: 640px) { .clear::after { inset: -7px; } }
-  .clear:hover { color: var(--accent-ink); background: var(--paper-2); }
+  .clear:hover { color: var(--ink); background: var(--raise); }
   .menu {
-    position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px);
-    list-style: none; padding: 4px; margin: 0;
-    background: var(--paper); border: 1px solid var(--rule-strong); border-radius: var(--radius);
-    box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.35);
+    position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 2px); min-width: 180px; padding: 4px;
+    background: var(--raise); border: 2px solid var(--ink);
   }
-  li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; font-size: 13.5px; cursor: pointer; border-radius: 2px; }
-  li.on { background: var(--paper-2); color: var(--accent-ink); }
+  li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; font-size: 14px; cursor: pointer; }
+  li.on { background: var(--ink); color: var(--page); }
 </style>

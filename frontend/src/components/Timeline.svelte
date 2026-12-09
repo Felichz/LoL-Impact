@@ -1,180 +1,114 @@
-<script lang="ts" module>
-  export interface TPoint { m: number; p: number; lo: number; hi: number }
-</script>
-
 <script lang="ts">
-  /* Your team's chance to win, minute by minute: time left to right, like the in-client gold graph. */
-  import { interval, pct } from "../lib/format";
+  /* The replay: your team's chance to win across the minutes the model reads, and, past a break in the
+     axis, how the game ended. Click, drag or use the arrow keys. */
+  import { untrack } from "svelte";
+  import { cubicOut } from "svelte/easing";
+  import { Tween } from "svelte/motion";
+  import { interval, pct, reducedMotion } from "../lib/format";
   import { i18n } from "../lib/i18n.svelte";
+  import { standing, stepKey, type TPoint } from "../lib/story";
 
-  let {
-    points,
-    selected = $bindable(0),
-    duration,
-    win,
-  }: { points: TPoint[]; selected?: number; duration: number; win: boolean | null } = $props();
+  let { points, selected = $bindable(0), duration, win }:
+    { points: TPoint[]; selected?: number; duration: number; win: boolean | null } = $props();
 
   const t = $derived(i18n.t.timeline);
+  let W = $state(900);
+  let host: HTMLDivElement | undefined = $state();
+  const narrow = $derived(W < 560);
+  const H = $derived(narrow ? 220 : 250);
+  const PL = $derived(narrow ? 34 : 44);
+  const PR = 10, PT = 26, PB = 34;
 
-  let W = $state(640);
-  const narrow = $derived(W < 520);
-  const H = $derived(narrow ? 266 : 300);
-  const PL = $derived(narrow ? 34 : 42);
-  const PR = $derived(narrow ? 18 : 26);
-  const PT = 34;
-  // on a narrow chart the result caption gets its own row under the minutes
-  const PB = $derived(narrow ? 46 : 30);
-
-  const mMin = $derived(Math.min(...points.map((p) => p.m)));
-  const mMax = $derived(Math.max(...points.map((p) => p.m)));
-  const mEnd = $derived(mMax + (win == null ? 1 : narrow ? 5.5 : 4.6));
-  const x = (m: number) => PL + ((m - (mMin - 1)) / (mEnd - (mMin - 1))) * (W - PL - PR);
+  const m0 = $derived(points[0].m - 0.5), m1 = $derived(points[points.length - 1].m);
+  const end = $derived(win == null ? W - PR - 8 : narrow ? W - PR - 74 : W - PR - Math.max(170, W * 0.16));
+  const x = (m: number) => PL + ((m - m0) / (m1 - m0)) * (end - PL);
   const y = (p: number) => PT + (1 - p) * (H - PT - PB);
+  const base = $derived(H - PB + 1);
 
-  /* entrance: points rise from the 50% line one after another */
-  let k = $state(1);
-  $effect(() => {
-    void points;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { k = 1; return; }
-    const start = performance.now();
-    const total = 600 + 80 * points.length;
-    let raf = 0;
-    const tick = (now: number) => {
-      k = Math.min((now - start) / total, 1);
-      if (k < 1) raf = requestAnimationFrame(tick);
-    };
-    k = 0;
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  });
-  const backOut = (s: number) => 1 + 2.25 * (s - 1) ** 3 + 1.25 * (s - 1) ** 2;
-  function ease(i: number) {
-    const total = 600 + 80 * points.length;
-    const local = (k * total - i * 80) / 600;
-    return local <= 0 ? 0 : local >= 1 ? 1 : backOut(local);
+  function band(z: number | null) {
+    const at = points.map((p) => [x(p.m), ...(z ? interval(p.lo, p.hi, z) : [p.lo, p.hi])] as const);
+    return "M" + [...at.map((a) => `${a[0]},${y(a[2])}`), ...[...at].reverse().map((a) => `${a[0]},${y(a[1])}`)].join("L") + "Z";
   }
+  const sel = $derived(points[selected]);
+  // the playhead slides when another minute is picked, never on load or resize
+  const head = new Tween(untrack(() => ({ m: points[selected].m, p: points[selected].p })), { duration: 260, easing: cubicOut });
+  $effect(() => { head.set({ m: sel.m, p: sel.p }, reducedMotion() ? { duration: 0 } : undefined); });
+  const last = $derived(selected === points.length - 1);
 
-  const nodes = $derived(points.map((pt, i) => {
-    const e = ease(i);
-    const d = (v: number) => 0.5 + (v - 0.5) * e;
-    const [lo50, hi50] = interval(pt.lo, pt.hi, 0.674);
-    return { ...pt, i, cx: x(pt.m), cy: y(d(pt.p)), lo: y(d(pt.lo)), hi: y(d(pt.hi)), lo50: y(d(lo50)), hi50: y(d(hi50)) };
-  }));
-
-  const band = (top: "hi" | "hi50", bot: "lo" | "lo50") =>
-    nodes.length
-      ? `M${nodes.map((n) => `${n.cx},${n[top]}`).join(" L")} L${[...nodes].reverse().map((n) => `${n.cx},${n[bot]}`).join(" L")} Z`
-      : "";
-  const band95 = $derived(band("hi", "lo"));
-  const band50 = $derived(band("hi50", "lo50"));
-
-  const last = $derived(nodes[nodes.length - 1]);
-  const finalY = $derived(win == null ? y(0.5) : y(win ? 1 : 0));
-
-  function onKey(e: KeyboardEvent, i: number) {
-    let next = i;
-    if (e.key === "ArrowRight" || e.key === "ArrowUp") next = Math.min(i + 1, points.length - 1);
-    else if (e.key === "ArrowLeft" || e.key === "ArrowDown") next = Math.max(i - 1, 0);
-    else if (e.key === "Enter" || e.key === " ") { selected = i; e.preventDefault(); return; }
-    else return;
-    e.preventDefault();
-    selected = next;
-    (e.currentTarget as SVGGElement).parentElement?.querySelector<SVGGElement>(`[data-node="${next}"]`)?.focus();
+  function nearest(e: PointerEvent) {
+    const px = e.clientX - host!.getBoundingClientRect().left;
+    let best = 0;
+    points.forEach((p, i) => { if (Math.abs(x(p.m) - px) < Math.abs(x(points[best].m) - px)) best = i; });
+    selected = best;
+  }
+  let dragging = false;
+  function down(e: PointerEvent) { dragging = true; host!.setPointerCapture(e.pointerId); nearest(e); }
+  const up = () => (dragging = false);
+  function onKey(e: KeyboardEvent) {
+    const n = stepKey(e, selected, points.length - 1);
+    if (n != null) selected = n;
   }
 </script>
 
-<div class="tl" bind:clientWidth={W}>
-  <svg width={W} height={H} viewBox="0 0 {W} {H}" role="group" aria-label={t.aria}>
-    <!-- your-team-ahead half -->
-    <rect x={PL} y={PT} width={Math.max(0, W - PL - PR)} height={y(0.5) - PT} class="ahead" />
-    <rect x={PL} y={y(0.5)} width={Math.max(0, W - PL - PR)} height={H - PB - y(0.5)} class="behind" />
-    <text x={PL + 10} y={PT + 16} class="half ally">↑ {t.yourTeamAhead}</text>
-    <text x={PL + 10} y={H - PB - 9} class="half enemy">↓ {t.rivalAhead}</text>
+<div class="tl" bind:this={host} bind:clientWidth={W} role="slider" tabindex="0" aria-label={t.aria}
+  aria-valuemin={points[0].m} aria-valuemax={m1} aria-valuenow={sel.m} aria-valuetext={t.node(sel.m, pct(sel.p), pct(sel.lo), pct(sel.hi))}
+  onpointerdown={down} onpointermove={(e) => dragging && nearest(e)} onpointerup={up} onpointercancel={up} onkeydown={onKey}>
+  <svg width={W} height={H} viewBox="0 0 {W} {H}" aria-hidden="true">
+    <rect x={PL - 8} y={y(1)} width="4" height={y(0.5) - y(1)} class="you" />
+    <rect x={PL - 8} y={y(0.5)} width="4" height={y(0) - y(0.5)} class="riv" />
+    {#each [0, 0.25, 0.75, 1] as g}<line x1={PL} x2={W - PR} y1={y(g)} y2={y(g)} class="grid" />{/each}
+    {#each [0, 50, 100] as g}<text x={PL - 14} y={y(g / 100) + 4} text-anchor="end">{g}</text>{/each}
+    <text x={PL + 6} y={y(1) + 17} class="half you">{t.yourTeamAhead}</text>
+    <text x={PL + 6} y={y(0) - 9} class="half riv">{t.rivalAhead}</text>
 
-    {#each [0, 0.25, 0.75, 1] as g}
-      <line x1={PL} x2={W - PR} y1={y(g)} y2={y(g)} class="grid" />
+    <path d={band(null)} class="b95" />
+    <path d={band(0.674)} class="b50" />
+    <line x1={PL} x2={W - PR} y1={y(0.5)} y2={y(0.5)} class="coin" />
+    <path d={"M" + points.map((p) => `${x(p.m)},${y(p.p)}`).join("L")} class="line" />
+
+    <!-- the minutes, then a break in the axis: what comes after isn't read -->
+    <line x1={PL} x2={end + 10} y1={base} y2={base} class="axis" />
+    {#each points as p}
+      <line x1={x(p.m)} x2={x(p.m)} y1={base} y2={base + 5} class="axis" />
+      <text x={x(p.m)} y={base + 20} text-anchor="middle" class="m">{p.m}</text>
+      <rect x={x(p.m) - 4} y={y(p.p) - 4} width="8" height="8" class="dot" />
     {/each}
-    {#each [0, 0.5, 1] as g}
-      <text x={PL - 8} y={y(g) + 3.5} class="ylbl" text-anchor="end">{g * 100}%</text>
-    {/each}
-
-    <!-- margin of error -->
-    <path d={band95} class="b95" />
-    <path d={band50} class="b50" />
-
-    <!-- 50%: coin flip -->
-    <line x1={PL} x2={W - PR} y1={y(0.5)} y2={y(0.5)} class="axis" />
-
-    <!-- selected minute guide -->
-    {#if nodes[selected]}
-      <line x1={nodes[selected].cx} x2={nodes[selected].cx} y1={PT - 6} y2={H - PB + 4} class="guide" />
+    {#if win != null}
+      <path d="M{end + 14} {base + 5}l6 -10M{end + 20} {base + 5}l6 -10" class="axis" />
+      <line x1={end + 30} x2={W - PR} y1={base} y2={base} class="axis" />
+      {#if !narrow}<text x={W - PR} y={y(0.5) - 9} text-anchor="end">{t.until(m1)}</text>{/if}
+      <rect x={W - PR - 10} y={y(win ? 1 : 0) - 5} width="10" height="10" class={win ? "you" : "riv"} />
+      <text x={W - PR} y={win ? y(1) + 23 : y(0) - 14} text-anchor="end" class="m">{t.resultAt(win, duration)}</text>
+      <text x={W - PR} y={base + 20} text-anchor="end">{duration}</text>
     {/if}
+    <text x={PL - 14} y={base + 20} text-anchor="end">{i18n.t.common.min}</text>
 
-    <!-- after min 20: dashed to the result -->
-    {#if last && win != null}
-      <line x1={last.cx} y1={last.cy} x2={x(mEnd)} y2={finalY} class="final" />
-      <circle cx={x(mEnd)} cy={finalY} r="4.5" class="final-node" class:won={win} />
-      <text x={x(mEnd)} y={H - PB + (narrow ? 37 : 19)} class="final-lbl" class:won={win} text-anchor="end">{t.resultAt(win, duration)}</text>
-    {/if}
-
-    <polyline points={nodes.map((n) => `${n.cx},${n.cy}`).join(" ")} class="line" />
-
-    {#each nodes as n}
-      {@const sel = n.i === selected}
-      <text x={n.cx} y={n.cy - 13} class="val" class:sel text-anchor="middle">{pct(points[n.i].p)}</text>
-      <text x={n.cx} y={H - PB + 19} class="xlbl" class:sel text-anchor="middle">{n.m}′</text>
-      <g
-        class="node"
-        class:sel
-        data-node={n.i}
-        role="button"
-        tabindex={sel ? 0 : -1}
-        aria-pressed={sel}
-        aria-label={t.node(n.m, pct(points[n.i].p), pct(points[n.i].lo), pct(points[n.i].hi))}
-        onclick={() => (selected = n.i)}
-        onkeydown={(e) => onKey(e, n.i)}
-      >
-        <circle cx={n.cx} cy={n.cy} r="18" class="hit" />
-        <circle cx={n.cx} cy={n.cy} r="15" class="focus-ring" />
-        {#if sel}<circle cx={n.cx} cy={n.cy} r="11" class="halo" />{/if}
-        <circle cx={n.cx} cy={n.cy} r="6.5" class="ring" />
-        <circle cx={n.cx} cy={n.cy} r="2.3" class="core" />
-      </g>
-    {/each}
+    <g class="head" transform="translate({x(head.current.m)} 0)">
+      <line y1={PT - 4} y2={base + 5} />
+      <rect x="-7" y={y(head.current.p) - 7} width="14" height="14" class={standing(sel)} />
+      <text x={last ? -10 : 10} y={PT - 10} class="m" text-anchor={last ? "end" : "start"}>{t.at(sel.m, pct(sel.p))}</text>
+    </g>
   </svg>
 </div>
 
 <style>
-  .tl { width: 100%; min-width: 0; }
-  svg { display: block; overflow: visible; font-family: var(--font-mono); font-stretch: 87.5%; user-select: none; }
-  .ahead { fill: var(--ally-wash); }
-  .behind { fill: var(--enemy-wash); opacity: 0.6; }
-  .half { font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
-  .half.ally { fill: var(--ally-ink); }
-  .half.enemy { fill: var(--enemy-ink); }
-  .grid { stroke: var(--rule); stroke-width: 1; }
-  .ylbl, .xlbl { font-size: 11px; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
-  .xlbl.sel { fill: var(--accent-ink); }
-  .b95 { fill: var(--ink); opacity: 0.07; }
-  .b50 { fill: var(--ink); opacity: 0.1; }
-  .axis { stroke: var(--ash); stroke-width: 1; stroke-dasharray: 5 4; }
-  .guide { stroke: var(--accent); stroke-width: 1; opacity: 0.5; }
-  .final { stroke: var(--ink-3); stroke-width: 1.2; stroke-dasharray: 3 4; }
-  .final-node { fill: var(--enemy); stroke: var(--paper); stroke-width: 2; }
-  .final-node.won { fill: var(--ally); }
-  .final-lbl { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; fill: var(--enemy-ink); }
-  .final-lbl.won { fill: var(--ally-ink); }
-  .line { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-  .val { font-size: 12px; fill: var(--ink-2); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--paper); stroke-width: 4px; }
-  .val.sel { font-size: 15px; fill: var(--accent-ink); font-weight: 600; }
-  .node { cursor: pointer; outline: none; }
-  .hit { fill: transparent; }
-  .ring { fill: var(--paper); stroke: var(--ink); stroke-width: 2.4; transition: stroke 0.2s; }
-  .core { fill: var(--ink); }
-  .halo { fill: var(--accent-wash); stroke: var(--accent); stroke-width: 1; }
-  .node:hover .ring, .node.sel .ring { stroke: var(--accent); }
-  .node.sel .core { fill: var(--accent); }
-  .focus-ring { fill: none; stroke: var(--accent); stroke-width: 2; opacity: 0; }
-  .node:focus-visible .focus-ring { opacity: 1; }
-  .node:focus-visible .ring { stroke: var(--accent); stroke-width: 3.4; }
+  .tl { width: 100%; touch-action: pan-y; cursor: pointer; }
+  .tl:focus-visible { outline-offset: 6px; }
+  svg { overflow: visible; user-select: none; }
+  text { font-family: var(--label); font-size: 12px; font-weight: 500; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .m { fill: var(--ink-2); font-weight: 600; }
+  .half { font-weight: 600; }
+  .you { fill: var(--you); }
+  .riv { fill: var(--rival); }
+  .grid { stroke: var(--rule-2); }
+  .coin { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .axis { stroke: var(--ink-2); stroke-width: 1.5; fill: none; }
+  .b95 { fill: var(--band95); }
+  .b50 { fill: var(--band50); }
+  .line { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+  .dot { fill: var(--ink); }
+  .head line { stroke: var(--ink); stroke-width: 2; }
+  .head rect { fill: var(--ink); stroke: var(--page); stroke-width: 2; }
+  .head rect.ahead { fill: var(--you); }
+  .head rect.behind { fill: var(--rival); }
 </style>

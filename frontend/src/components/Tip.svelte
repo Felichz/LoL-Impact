@@ -41,61 +41,22 @@
   .tip { position: relative; display: inline-flex; vertical-align: middle; }
   .trigger { cursor: help; }
   .q {
-    position: relative;
-    display: inline-grid;
-    place-items: center;
-    width: 15px;
-    height: 15px;
-    margin-left: 5px;
-    border-radius: 50%;
-    border: 1px solid var(--ash);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--ink-3);
-    line-height: 1;
-    transition: border-color 0.15s, color 0.15s;
+    position: relative; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-left: 6px;
+    border: 1px solid var(--edge); border-radius: 50%;
+    font-family: var(--label); font-size: 11px; font-weight: 700; line-height: 1; padding-top: 1px; color: var(--ink-2);
   }
-  /* invisible hit area around the 15px circle */
+  /* invisible hit area around the 16px circle */
   .q::after { content: ""; position: absolute; inset: -12px; }
-  .q:hover, .q:focus-visible { border-color: var(--accent); color: var(--accent-ink); }
-  .inline {
-    text-align: inherit;
-    text-decoration: underline dotted var(--ash);
-    text-underline-offset: 3px;
-  }
+  .q:hover, .q:focus-visible { border-color: var(--ink); color: var(--ink); }
+  .inline { text-align: inherit; text-decoration: underline dotted var(--edge); text-underline-offset: 3px; }
   .bubble {
-    position: fixed;
-    z-index: 60;
-    display: none;
-    width: max-content;
-    max-width: min(300px, 80vw);
-    padding: 10px 12px;
-    background: var(--paper-2);
-    color: var(--ink);
-    border: 1px solid var(--rule-strong);
-    font: 400 12.5px/1.5 var(--font-sans);
-    text-transform: none;
-    letter-spacing: 0;
-    text-align: left;
-    white-space: normal;
-    border-radius: var(--radius);
-    box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.4);
-    pointer-events: none;
-    transform: translateY(-100%);
-    animation: tip-in 0.16s var(--ease-out);
+    position: fixed; z-index: 60; display: none; width: max-content; max-width: min(300px, 80vw); padding: 10px 12px;
+    background: var(--ink); color: var(--page);
+    font-family: var(--voice); font-size: 13px; font-weight: 400; line-height: 1.45; letter-spacing: 0; text-align: left; white-space: normal;
+    pointer-events: none; transform: translateY(-100%);
   }
   .bubble.below { transform: none; }
   .bubble.open { display: block; }
-  .bubble::after {
-    content: "";
-    position: absolute;
-    left: var(--arrow);
-    top: 100%;
-    width: 1px;
-    height: 9px;
-    background: var(--accent);
-  }
+  .bubble::after { content: ""; position: absolute; left: var(--arrow); top: 100%; width: 2px; height: 8px; background: var(--ink); }
   .bubble.below::after { top: auto; bottom: 100%; }
-  @keyframes tip-in { from { opacity: 0; } }
 </style>

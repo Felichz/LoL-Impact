@@ -22,7 +22,7 @@ export function interval(lo95: number, hi95: number, z: number) {
 }
 
 /** Win-chance points shown as "+18%" (they are percentage points of win probability). */
-export const chance = (pp: number, d = 0) => `${signed(pp, d)}%`;
+export const chance = (pp: number, d = 0) => `${dec(signed(pp, d))}%`;
 /** Gold lead in thousands, signed: "+2.2k" ("+2,2k" in Spanish); a lead under 50 gold is "0". */
 export const goldK = (k: number) => (Math.abs(k) < 0.05 ? "0" : `${dec(signed(k, 1))}k`);
 /** The same, unsigned: "0.9k". */
@@ -41,3 +41,15 @@ export const day = (iso: string, lang: string) => {
 /** Riot names compare without spaces or case ("lpfelix" is "LP Felix"). */
 export const sameName = (a: string, b: string) =>
   !!a && !!b && a.replace(/\s+/g, "").toLowerCase() === b.replace(/\s+/g, "").toLowerCase();
+
+/** A range of win-chance points, "+21 to +32"; one decimal when whole numbers would hide it. */
+export const range = (lo: number, hi: number) => {
+  const d = Math.abs(hi - lo) < 3 ? 1 : 0;
+  return i18n.t.common.range(dec(signed(lo, d)), dec(signed(hi, d)));
+};
+
+/** "Jinx, Ahri and Lux" in the UI language. */
+export const listed = (xs: string[]) =>
+  xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} ${i18n.t.winCon.and} ${xs[xs.length - 1]}`;
+
+export const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
