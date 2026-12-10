@@ -40,6 +40,8 @@ def test_demo_live_game():
     g = r.json()
     assert g["en_partida"] and g["demo"]
     assert len(g["blue"]) == len(g["red"]) == 5
+    assert sorted(x["role"] for x in g["blue"]) == ["BOTTOM", "JUNGLE", "MIDDLE", "TOP", "UTILITY"]
+    assert all(len(x["lanes"]) == 5 for x in g["reading"])
 
 
 def test_demo_needs_its_own_tag():

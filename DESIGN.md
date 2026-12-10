@@ -42,7 +42,7 @@ Tokens live in `frontend/src/styles/base.css`. Dark is the default; `data-theme=
 - `frontend/tools/trace-rift.mjs` traces Riot's minimap texture (`tools/rift.json`), and `rift-data.mjs` writes `src/lib/riftData.ts`. Geometry and label spots are in `src/lib/rift.ts`.
 - Each lane takes the color of the team it helped, as thick as the win chance it moved; the lighter sleeve is the margin of error. The jungle is four rings.
 - Pins and labels have fixed spots per role and side, so they never collide. A matchup too long for its spot falls back to the lane's name.
-- "You" is the pin with the ink ring and tag. A dashed ring is the rival's confirmed win condition.
+- "You" is the pin with the ink ring and tag. A dashed ring is the rival in the lane to watch.
 - Lanes are buttons: click, or focus and press Enter, to read one. The terrain has its own layer, so strokes repaint without it.
 
 ## Layout

@@ -31,13 +31,13 @@ export const en = {
 
   footer: {
     disclaimer: "LoLImpact isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing League of Legends. League of Legends and Riot Games are trademarks or registered trademarks of Riot Games, Inc.",
-    modelInfo: "Model v3, trained on Emerald+ LAS solo queue games, patches 16.16 to 16.19. Map traced from Riot Games' minimap texture; champion art from Riot's Data Dragon.",
+    modelInfo: "Model v4, trained on 31,289 Emerald+ LAS solo queue games, patches 16.1 to 16.19. Map traced from Riot Games' minimap texture; champion art from Riot's Data Dragon.",
   },
 
   onboard: {
     title: "What moved your games.",
     lead: "Enter your Riot ID and see, for each of your recent ranked games, which lane decided it and how your team's chance to win moved minute by minute.",
-    leadFine: "The model is trained on recent Emerald+ LAS solo queue games (patches 16.16 to 16.19).",
+    leadFine: "The model is trained on 31,289 Emerald+ LAS solo queue games (patches 16.1 to 16.19).",
     noKeys: "This public demo has no Riot API key, so it can't look up accounts. The Draft view works without one.",
     noKeysCta: "Open Draft",
     demoOffer: (games: number, date: string) =>
@@ -49,7 +49,7 @@ export const en = {
     points: [
       { b: "Every number comes with its margin of error.", rest: "If the model isn't sure, it says so." },
       { b: "Told from your side.", rest: "Your team, your lane." },
-      { b: "Measured by class, not by champion.", rest: "The data doesn't support more precision than that." },
+      { b: "Before the game, what can decide it.", rest: "Draft reads the ten champions." },
     ],
     sampleCaption: "An invented example, not a real game. Pick a minute.",
   },
@@ -146,7 +146,7 @@ export const en = {
     aria: "Summoner's Rift, with the champions on their lanes",
     caption: "Each lane takes the color of the team it helped, as thick as the win chance it moved; the lighter sleeve is its margin of error. The jungle is drawn as four rings.",
     captionPins: "The champions on their lanes.",
-    dashed: "Dashed ring: the rival's confirmed win condition.",
+    dashed: "Dashed ring: the rival in the lane to watch.",
     lane: (lane: string, pp: string, lo: string, hi: string, sure: boolean) =>
       `${lane}: ${pp} win chance for your team, between ${lo} and ${hi}${sure ? "" : ", not sure"}`,
     pin: (champ: string, lane: string, mine: boolean) => `${champ}, ${mine ? "your" : "rival"} ${lane}`,
@@ -193,7 +193,7 @@ export const en = {
     items: [
       { h: "It finds patterns, not causes", p: "Gold leads predict wins, but this isn't an experiment: the effects are correlational." },
       { h: "Sure, not sure", p: "A lane's effect is sure when its 95% margin of error doesn't include zero. Not sure: the real effect could be nothing." },
-      { h: "By class, not by champion", p: "Champions are measured by role and type: at this data volume, a specific champion can't be separated from its class." },
+      { h: "Champion by champion", p: "Each champion has its own effect. With few games of one, the model keeps it close to the average." },
     ],
   },
 
@@ -203,7 +203,7 @@ export const en = {
     demoCta: "Open the live demo",
     demoBody: (date: string) => `a real LAS Challenger ranked game, captured in progress on ${date}. Players are not shown, only champions.`,
     title: "Live",
-    intro: "Detects your ongoing game and tells you which early kills matter most. One kill counts as a 600-gold swing in lane (+300 for the killer, −300 for the victim), without plates or XP.",
+    intro: "Detects your ongoing game and tells you, from the ten champions, which lane can decide it and which team even gold favors.",
     detect: "Detect game",
     detecting: "Searching",
     noRiotId: "Enter your Riot ID above to search for your game.",
@@ -216,23 +216,22 @@ export const en = {
     accountNotFound: (id: string, region: string) => `We couldn't find the account ${id} in ${region}.`,
     noGameTitle: "No game in progress",
     noGameRest: "If you just entered the loading screen, wait a few seconds and try again.",
-    scale: "win chance if they win their lane 2-0",
     modeName: (m: string) => m === "CLASSIC" ? "Summoner's Rift" : m.charAt(0).toUpperCase() + m.slice(1).toLowerCase(),
-    metaLine: (mode: string, min: number) => `${mode}, min ${min}. Effect by class, measured at min 8.`,
-    fine: "Each champion's role is inferred from its tags and can be wrong on unusual picks.",
+    metaLine: (mode: string, min: number) => `${mode}, min ${min}.`,
+    fine: "Roles are inferred from the champions and their summoner spells, and can be wrong on unusual picks.",
   },
 
   draftView: {
     title: "Draft",
-    unitLine: "win chance per 1,000 gold lead",
-    emptyTitle: "Pick ten champions and see which lead wins.",
+    unitLine: (min: number) => `win chance added with even gold, min ${min}`,
+    emptyTitle: "Pick ten champions and see what can decide the game.",
     mapCaption: "Your team starts bottom left, on the blue side.",
     value: "value",
     emptyBody: "Pick them one by one below, or fill both teams at random to see what the model says.",
-    intro: "Pick the champions of both teams. For each one you'll see how much a 1,000-gold lead on that champion raises their team's chance to win. It's measured by class (role + type), not by the specific champion.",
+    intro: "Pick the champions of both teams. You'll see which lane can move the game the most, which team even gold favors at each minute, and which champions usually get ahead.",
     clearDraft: "Clear draft",
     randomDraft: "Random draft",
-    needRival: "Pick at least one rival champion to see their win condition.",
+    needRival: "Pick both champions of a lane to see what it can move.",
     randomTeam: "Random team",
     yourTeam: "Your team",
     rival: "Rival",
@@ -248,22 +247,41 @@ export const en = {
   winCon: {
     titleMatch: "What to focus on, known before the game",
     and: "and",
-    marksmanPre: (n: number) => (n > 1 ? "Their marksmen, " : "Their marksman, "),
-    marksmanPost: (n: number) => (n > 1 ? ", are the confirmed win conditions." : ", is the confirmed win condition."),
-    marksmanWhy: (_n: number) =>
-      `Marksmen are the one class the model confirms turns gold into wins faster: about 2% to 5% more per 1,000 gold than the rest of their role. Don't let them get ahead.`,
-    noMarksman: "No enemy lane stands out.",
-    noMarksmanWhy: "The model can't tell their gold leads apart, so deny gold wherever it's cheapest for you.",
-    ownMarksman: (champ: string, n: number) => n > 1
-      ? `On your side, ${champ} are the ones to feed: your marksmen's gold converts best.`
-      : `On your side, ${champ} is the one to feed: your marksman's gold converts best.`,
-    earlyRule: "Gold in minutes 8 to 12 is worth about twice as much as later gold, for both teams.",
-    rest: "Apart from marksmen, these values are too close to rank: their ranges overlap.",
-    confirmed: "confirmed win condition",
+    watch: (lanes: string, n: number) => (n > 1 ? `The lanes to watch: ${lanes}.` : `The lane to watch: ${lanes}.`),
+    lane: (a: string, b: string, gold: string, min: number, pp: string, range: string) =>
+      `${a} vs ${b}: a ${gold} gold lead there at min ${min} moves an even game by ${pp} (${range}), toward whoever gets it.`,
+    lane2: (a: string, b: string, pp: string, range: string) =>
+      `${a} vs ${b} comes close, with ${pp} (${range}): the model can't tell which one weighs more.`,
+    even: (who: "ahead" | "behind" | "even", p: string, lo: string, hi: string, min: number) =>
+      who === "ahead" ? `With even gold at min ${min}, the draft favors your team: ${p} to win, between ${lo} and ${hi}.`
+      : who === "behind" ? `With even gold at min ${min}, the draft favors the rival: your team has ${p} to win, between ${lo} and ${hi}.`
+      : `With even gold at min ${min}, the draft doesn't clearly favor anyone: ${p} to win, between ${lo} and ${hi}.`,
+    evenGold: (youNeed: boolean, g: string) => youNeed
+      ? `Your team needs to be about ${g} gold ahead to make it 50/50.`
+      : `The rival needs to be about ${g} gold ahead to make it 50/50.`,
+    ahead: (who: string, gold: string, n: number, min: number) =>
+      `On the other side, ${who} usually ${n > 1 ? "get" : "gets"} ahead: ${gold} gold over the opposite lane at min ${min}, on average.`,
     aria: (v: string, lo: string, hi: string, sure: boolean) => `${v}, between ${lo} and ${hi}${sure ? "" : ", not sure"}`,
-    threat: (min: number, champ: string, lane: string, gold: string, ch: string) =>
-      `Biggest threat at min ${min}: ${champ} (${lane}), ${gold} gold ahead of your team's ${lane}, ${ch} for your team.`,
-    noThreat: (min: number) => `At min ${min} no enemy lane was ahead of yours.`,
+    met: (lane: string, gold: string, ahead: boolean, min: number, ch: string) =>
+      `What happened: at min ${min} your team was ${gold} gold ${ahead ? "ahead" : "behind"} in ${lane}, worth ${ch} win chance.`,
+    notMet: (lane: string, gold: string, ahead: boolean, min: number, ch: string) =>
+      `What happened: ${lane} stayed close. At min ${min} your team was ${gold} gold ${ahead ? "ahead" : "behind"} there, worth ${ch} win chance.`,
+    notMetEven: (lane: string, min: number) => `What happened: ${lane} was even at min ${min}.`,
+  },
+
+  swings: {
+    title: (min: number) => `What each lane can move at min ${min}`,
+    intro: "How far a clear gold lead in each lane moves an even game, toward whichever team gets it. The biggest comes first.",
+    vs: (a: string, b: string) => `${a} vs ${b}`,
+    aria: (lane: string, pp: string, range: string) => `${lane}: ${pp} win chance, between ${range}`,
+    lead: (g: string) => `with a ${g} gold lead`,
+    kill: (pp: string) => `one kill: about ${pp}%`,
+    fine: "A clear lead is one that about one game in three goes past, for either side, with these two champions. A kill counts as a 600-gold swing (+300 and −300), without plates or XP. The same lead is worth about 1.5 times as much at min 8 as at min 20.",
+    evenCaption: "Minutes: your team's chance to win if every lane is even in gold.",
+    usual: (g: string) => `usually ${g} gold`,
+    swingy: "swingy lane",
+    steady: "steady lane",
+    boardFine: "Each champion is compared with an average one, with even gold. “Usually” is its average gold lead over the opposite lane. Part of it can be who plays the champion, not the champion.",
   },
 
   tip: { label: "What this means" },

@@ -3,43 +3,53 @@ import math
 import numpy as np
 import pytest
 
-from app import analysis
+from app import analysis, model
 from app.features import LANDMARKS, ROLES, match_rows
 from conftest import make_match
 
 # Held-out accuracy per minute, as published in the README table
-README_ACCURACY = {8: 62.8, 10: 65.9, 12: 69.1, 15: 71.9, 18: 73.2, 20: 74.9}
+README_ACCURACY = {8: 67.6, 10: 68.9, 12: 71.7, 15: 74.2, 18: 76.4, 20: 77.1}
 
 
 def test_shipped_model_has_six_minute_models():
-    m = analysis.model()
-    assert m["version"] == "v3-full"
-    assert sorted(int(k) for k in m["landmarks"]) == LANDMARKS
-    for L in m["landmarks"].values():
-        n = len(L["col_order"])
-        assert set(L["coefs"]) == set(L["col_order"])
-        cov = np.array(L["cov"])
-        assert cov.shape == (n, n)
-        assert np.allclose(cov, cov.T)
-        assert (np.diag(cov) >= 0).all()
+    assert model.model()["version"] == "v4"
+    assert model.minutes() == LANDMARKS
+    n = len(model.model()["champs"])
+    for m in LANDMARKS:
+        M = model.minute(m)
+        assert M.V.shape == (6 + 2 * n,) * 2 and len(M.b) == 6 + 2 * n
+        assert np.linalg.eigvalsh(M.V).min() > 0
 
 
 def test_accuracy_matches_readme():
     for lm, acc in README_ACCURACY.items():
-        assert round(analysis.model()["landmarks"][str(lm)]["accuracy_test"] * 100, 1) == acc
+        assert round(model.model()["landmarks"][str(lm)]["accuracy_test"] * 100, 1) == acc
 
 
-def test_role_gold_slopes_are_positive():
-    # More gold for your team in any role never lowers your win chance
-    for L in analysis.model()["landmarks"].values():
-        for r in ROLES:
-            assert L["coefs"][f"rol_gold:{r}"] > 0
+def test_more_gold_helps_with_every_champion_in_every_role():
+    n = len(model.model()["champs"])
+    for m in LANDMARKS:
+        M = model.minute(m)
+        for r in range(4):
+            for i in range(n):
+                assert M.b[M.role(r)] + M.b[M.u(i)] > 0
+
+
+def test_spectator_names_and_data_dragon_names_find_the_same_champion():
+    assert model.champ_index("Fiddlesticks") == model.champ_index("FiddleSticks") is not None
+
+
+def test_roles_come_from_smite_and_where_champions_are_played():
+    roles = model.infer_roles([("Riven", {4, 12}), ("Lucian", {4, 7}), ("Kaisa", {4, 14}),
+                               ("Nautilus", {4, 3}), ("Galio", {11, 4})])
+    assert roles["Galio"] == "JUNGLE" and roles["Nautilus"] == "UTILITY" and roles["Riven"] == "TOP"
+    assert sorted(roles.values()) == sorted(ROLES)
 
 
 def test_sigmoid_bounds():
-    assert analysis.sigmoid(0) == 0.5
-    assert 0 < analysis.sigmoid(-1e6) < analysis.sigmoid(1e6) < 1
-    assert math.isclose(analysis.sigmoid(2) + analysis.sigmoid(-2), 1.0)
+    assert model.sigmoid(0) == 0.5
+    assert 0 < model.sigmoid(-1e6) < model.sigmoid(1e6) < 1
+    assert math.isclose(model.sigmoid(2) + model.sigmoid(-2), 1.0)
 
 
 def test_match_rows_only_reached_minutes():
@@ -72,7 +82,15 @@ def test_curve_probabilities_and_intervals():
         assert 0 <= c["lo"] <= c["p_blue"] <= c["hi"] <= 1
         assert len(c["contribs"]) == 5
         for b in c["contribs"]:
-            assert b["identificado"] == (abs(b["pp"]) > 1.96 * b["se_pp"])
+            assert b["lo"] <= b["pp"] <= b["hi"]
+            assert b["identificado"] == (b["lo"] > 0 or b["hi"] < 0) or min(abs(b["lo"]), abs(b["hi"])) < 0.1
+
+
+def test_the_curve_is_the_draft_plus_the_lanes():
+    logit = lambda pp: math.log((50 + pp) / (50 - pp))
+    c = analysis.winprob_curve(match_rows(*make_match(gold={1: 800, 3: 900, 7: 600}, champ="Darius")))[3]
+    total = logit(c["draft"]["pp"]) + sum(logit(b["pp"]) for b in c["contribs"])
+    assert model.sigmoid(total) == pytest.approx(c["p_blue"], abs=0.005)
 
 
 def test_more_blue_mid_gold_raises_blue_win_chance():
@@ -87,6 +105,7 @@ def test_more_blue_mid_gold_raises_blue_win_chance():
 def test_even_game_has_zero_lane_contributions():
     for c in analysis.winprob_curve(match_rows(*make_match())):
         assert all(b["pp"] == 0 and b["val_k"] == 0 for b in c["contribs"])
+        assert c["p_blue"] == pytest.approx(model.sigmoid(model.minute(c["landmark"]).b[0]))
 
 
 def test_percentile_is_monotonic_and_bounded():

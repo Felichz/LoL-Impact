@@ -4,7 +4,7 @@
   import { chance, goldAbs, goldK, pct, range, sameName } from "../lib/format";
   import { app } from "../lib/state.svelte";
   import { i18n } from "../lib/i18n.svelte";
-  import { isMarksman, lanesFor, stepKey, verdictOf, type WCEntry } from "../lib/story";
+  import { lanesFor, readFor, stepKey, verdictOf, watched } from "../lib/story";
   import BigFigure from "./BigFigure.svelte";
   import HeadToHead from "./HeadToHead.svelte";
   import Loader from "./Loader.svelte";
@@ -76,7 +76,7 @@
   const v = $derived(data ? verdictOf(data.curve, side, win, myRole) : null);
   const lanesNow = $derived(lanesFor(data?.curve[selected], side));
   const barMax = $derived(
-    Math.ceil(Math.max(4, ...(data?.curve ?? []).flatMap((c) => c.contribs.map((x) => Math.abs(x.pp) + 1.96 * x.se_pp))) / 5) * 5,
+    Math.ceil(Math.max(4, ...(data?.curve ?? []).flatMap((c) => c.contribs.map((x) => Math.max(Math.abs(x.lo), Math.abs(x.hi))))) / 5) * 5,
   );
 
   /** The verdict; `lane` is the part drawn in the side's color. */
@@ -119,20 +119,21 @@
     return out;
   });
 
-  const toWC = (xs: DraftResult["blue"]): WCEntry[] =>
-    xs.map((x) => ({ champ: x.champ, role: x.role, tags: x.tags, value: x.pp_por_1000g, se: x.se, sure: x.identificado }));
-  const rivalPre = $derived(pre ? toWC(side === "blue" ? pre.red : pre.blue) : []);
-  const ownPre = $derived(pre ? toWC(side === "blue" ? pre.blue : pre.red) : []);
-
-  /* the enemy lane that was furthest ahead at the selected minute, by its effect on your win chance */
-  const threat = $derived.by(() => {
+  // what the draft said before the game, at the selected minute
+  const before = $derived.by(() => {
     const m = data?.curve[selected]?.landmark;
-    if (m == null) return "";
-    const worst = [...lanesNow].sort((a, b) => a.pp - b.pp)[0];
-    if (!worst || worst.pp >= 0 || worst.goldK >= 0) return t.winCon.noThreat(m);
-    const enemy = data!.players.find((p) => p.landmark === m && p.role === worst.role && p.side !== side);
-    const lane = t.common.role[worst.role];
-    return t.winCon.threat(m, enemy ? champions.name(enemy.champ) : lane, lane, goldAbs(worst.goldK), chance(worst.pp));
+    const d = pre?.reading.find((r) => r.m === m);
+    return d ? readFor(d, side) : null;
+  });
+
+  /* and what happened there: how the lane to watch went (close: under half a clear lead) */
+  const met = $derived.by(() => {
+    const w = before && watched(before)[0];
+    const l = w && lanesNow.find((x) => x.role === w.role);
+    if (!w || !l) return "";
+    const lane = t.verdict.lanePhrase[w.role], g = goldAbs(l.goldK);
+    if (Math.abs(l.goldK) >= w.lead_k / 2) return t.winCon.met(lane, g, l.goldK > 0, before!.m, chance(l.pp));
+    return Math.abs(l.goldK) < 0.05 ? t.winCon.notMetEven(lane, before!.m) : t.winCon.notMet(lane, g, l.goldK > 0, before!.m, chance(l.pp));
   });
 
   const cur = $derived(points[selected]);
@@ -141,7 +142,7 @@
   /* the ten champions on the map, and the lane being read under it */
   const pins = $derived.by((): Pin[] => {
     const lm = data?.curve[0]?.landmark;
-    const wc = new Set(rivalPre.filter(isMarksman).map((x) => x.champ));
+    const wc = new Set(before ? watched(before).map((l) => l.theirs) : []);
     return (data?.players ?? []).filter((p) => p.landmark === lm && ROLES.includes(p.role)).map((p) => ({
       champ: p.champ, role: p.role, side: p.side,
       me: !!me && p.name === me.name, wc: p.side !== side && wc.has(p.champ),
@@ -228,11 +229,11 @@
     {/if}
   </div>
 
-  {#if pre}
+  {#if before?.lanes.length}
     <section class="wc panel" aria-labelledby="wc-h">
       <h2 id="wc-h">{t.winCon.titleMatch}</h2>
-      <WinHead rival={rivalPre} own={ownPre} early split>
-        {#snippet more()}<p class="threat">{threat}</p>{/snippet}
+      <WinHead read={before} split>
+        {#snippet more()}<p class="threat">{met}</p>{/snippet}
       </WinHead>
     </section>
   {/if}
@@ -308,7 +309,7 @@
   .wc { grid-area: wc; padding: 22px 24px 24px; }
   .wc h2 { margin-bottom: 10px; font-size: 13px; font-weight: 500; line-height: 1.2; color: var(--ink-3); }
   .wc :global(.wh p) { margin-top: 0; }
-  .threat { font-size: 14px; color: var(--ink-3); }
+  .wc .threat { font-weight: 550; color: var(--ink); }
 
   .replay { padding: 22px 24px 18px; }
   .rh { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; margin-bottom: 14px; }

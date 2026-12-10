@@ -16,17 +16,17 @@ The author (LP Felix#LAS) plus friends and duo partners who occasionally load th
 
 ## Product Purpose
 
-LoLImpact explains what moved a player's ranked games using its own win-probability model trained on recent Emerald+ LAS solo queue matches (patches 16.16 to 16.19). It answers three questions:
+LoLImpact explains what moved a player's ranked games using its own win-probability model trained on recent Emerald+ LAS solo queue matches (patches 16.1 to 16.19). It answers three questions:
 
 1. **My Games** — after a game: how did my team's win probability evolve minute by minute (landmarks 8, 10, 12, 15, 18, 20), which lane moved it, and where did each player stand vs. their role.
-2. **Live** — during loading screen / early game: which lanes' early kills are worth most (per champion class), so you know whom not to feed and where to invest.
-3. **Draft** — pick 10 champions and see how much each one's gold "converts" into win probability (pp per 1000g), by class.
+2. **Live** — during loading screen / early game: from the ten champions, which lane can decide the game and which team even gold favors, per minute.
+3. **Draft** — pick 10 champions and see the same before the game: the lane to watch, what each lane can move, and which champions usually get ahead.
 
 Success: a player understands in seconds whether a game was lost early or late, and which lane mattered — without being misled about certainty.
 
 ## Positioning
 
-Unlike stat sites (op.gg, u.gg), every number carries its uncertainty. The model shows credibility intervals, distinguishes "confirmed" effects from "indicative" ones (interval covers 0), and refuses to claim per-champion effects it cannot identify — everything champion-related is at the CLASS level (role + ddragon tags). Attributions are correlational, not causal.
+Unlike stat sites (op.gg, u.gg), every number carries its uncertainty. The model shows credibility intervals and distinguishes "confirmed" effects from "indicative" ones (interval covers 0). Champions have their own effects, pulled toward the average when there are few of their games. Attributions are correlational, not causal.
 
 ## Operating Context
 
@@ -42,7 +42,7 @@ Unlike stat sites (op.gg, u.gg), every number carries its uncertainty. The model
 - Match: curve with lo/hi band and model accuracy per landmark; per-lane contribution in pp with SE and identified flag; per-player per-landmark gold/cs vs lobby average, K/D so far, percentile vs role.
 - Three evidence states everywhere: identified / interval covers 0 / no data.
 - Champion data and icons from Riot Data Dragon (es_ES).
-- Terminology: "pp" = percentage points of win probability; "landmark" = evaluated minute; "class" = role + tags.
+- Terminology: "pp" = percentage points of win probability; "landmark" = evaluated minute.
 
 ## Brand Commitments
 
@@ -53,14 +53,14 @@ Unlike stat sites (op.gg, u.gg), every number carries its uncertainty. The model
 ## Evidence on Hand
 
 - Real cached profiles in `backend/data/cache/profile_*.json`, real matches/timelines in `backend/data/LAS/`.
-- Model file `backend/data/models/model_v3_full.json` (accuracy per landmark).
+- Model file `backend/app/assets/model_v4.json` (accuracy per landmark).
 - No testimonials, user counts, or benchmarks — none to be invented.
 
 ## Product Principles
 
 1. No number without its interval. Uncertainty is shown, never hidden for cleanliness.
 2. Your perspective first: "your team", your row, your side — always oriented to the loaded player.
-3. Class, not champion: never imply per-champion precision the data cannot support.
+3. Champion by champion, with doubt: an effect the data cannot pin down reads as "not sure".
 4. Explain in place: every non-obvious metric has a plain-language explanation where it appears.
 5. Degrade honestly: when keys are dead or data is cached, say so and keep working.
 

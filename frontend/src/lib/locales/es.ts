@@ -31,13 +31,13 @@ export const es = {
 
   footer: {
     disclaimer: "LoLImpact no cuenta con el respaldo de Riot Games y no refleja las opiniones de Riot Games ni de nadie involucrado oficialmente en la producción o gestión de League of Legends. League of Legends y Riot Games son marcas comerciales o marcas registradas de Riot Games, Inc.",
-    modelInfo: "Modelo v3, entrenado con partidas de SoloQ Esmeralda+ de LAS, parches 16.16 a 16.19. Mapa trazado a partir del minimapa de Riot Games; arte de campeones de Data Dragon, de Riot.",
+    modelInfo: "Modelo v4, entrenado con 31.289 partidas de SoloQ Esmeralda+ de LAS, parches 16.1 a 16.19. Mapa trazado a partir del minimapa de Riot Games; arte de campeones de Data Dragon, de Riot.",
   },
 
   onboard: {
     title: "Qué movió tus partidas.",
     lead: "Escribe tu Riot ID y mira, en cada una de tus clasificatorias recientes, qué línea la decidió y cómo se movió la probabilidad de ganar de tu equipo minuto a minuto.",
-    leadFine: "El modelo está entrenado con partidas recientes de SoloQ Esmeralda+ de LAS (parches 16.16 a 16.19).",
+    leadFine: "El modelo está entrenado con 31.289 partidas de SoloQ Esmeralda+ de LAS (parches 16.1 a 16.19).",
     noKeys: "Esta demo pública no tiene clave de la API de Riot, así que no puede buscar cuentas. La vista Draft funciona sin ella.",
     noKeysCta: "Abrir Draft",
     demoOffer: (games: number, date: string) =>
@@ -49,7 +49,7 @@ export const es = {
     points: [
       { b: "Cada número viene con su margen de error.", rest: "Si el modelo no está seguro, lo dice." },
       { b: "Contado desde tu lado.", rest: "Tu equipo, tu línea." },
-      { b: "Medido por clase, no por campeón.", rest: "Los datos no dan para más precisión que eso." },
+      { b: "Antes de jugar, qué puede decidir la partida.", rest: "Draft lee los diez campeones." },
     ],
     sampleCaption: "Un ejemplo inventado, no una partida real. Elige un minuto.",
   },
@@ -146,7 +146,7 @@ export const es = {
     aria: "La Grieta del Invocador, con los campeones en sus líneas",
     caption: "Cada línea toma el color del equipo al que ayudó y es tan gruesa como la probabilidad de ganar que movió; la funda más clara es su margen de error. La jungla va en cuatro anillos.",
     captionPins: "Los campeones en sus líneas.",
-    dashed: "Anillo punteado: la win condition confirmada del rival.",
+    dashed: "Anillo punteado: el rival en la línea a vigilar.",
     lane: (lane: string, pp: string, lo: string, hi: string, sure: boolean) =>
       `${lane}: ${pp} de probabilidad de ganar para tu equipo, entre ${lo} y ${hi}${sure ? "" : ", no seguro"}`,
     pin: (champ: string, lane: string, mine: boolean) => `${champ}, ${lane} ${mine ? "de tu equipo" : "rival"}`,
@@ -193,7 +193,7 @@ export const es = {
     items: [
       { h: "Encuentra patrones, no causas", p: "Ir arriba en oro predice ganar, pero esto no es un experimento: los efectos son correlacionales." },
       { h: "Seguro, no seguro", p: "El efecto de una línea es seguro cuando su margen de error del 95% no incluye el cero. No seguro: el efecto real podría ser nulo." },
-      { h: "Por clase, no por campeón", p: "Los campeones se miden por posición y tipo: con este volumen de datos no se puede separar un campeón concreto de su clase." },
+      { h: "Campeón por campeón", p: "Cada campeón tiene su propio efecto. Si hay pocas partidas de uno, el modelo lo deja cerca del promedio." },
     ],
   },
 
@@ -203,7 +203,7 @@ export const es = {
     demoCta: "Abrir la demo en vivo",
     demoBody: (date: string) => `una clasificatoria real de Challenger en LAS, capturada en curso el ${date}. No se muestran jugadores, solo campeones.`,
     title: "En vivo",
-    intro: "Detecta tu partida en curso y te dice qué kills tempranas importan más. Una kill cuenta como 600 de oro de diferencia en la línea (+300 quien mata, −300 quien muere), sin placas ni experiencia.",
+    intro: "Detecta tu partida en curso y te dice, con los diez campeones, qué línea puede decidirla y a qué equipo favorece el oro parejo.",
     detect: "Detectar partida",
     detecting: "Buscando",
     noRiotId: "Escribe tu Riot ID arriba para poder buscar tu partida.",
@@ -216,22 +216,21 @@ export const es = {
     accountNotFound: (id: string, region: string) => `No encontramos la cuenta ${id} en ${region}.`,
     noGameTitle: "Sin partida en curso",
     noGameRest: "Si acabas de entrar a la pantalla de carga, espera unos segundos y vuelve a intentarlo.",
-    scale: "probabilidad de ganar si gana su línea 2-0",
     modeName: (m: string) => m === "CLASSIC" ? "Grieta del Invocador" : m.charAt(0).toUpperCase() + m.slice(1).toLowerCase(),
-    metaLine: (mode: string, min: number) => `${mode}, min ${min}. Efecto por clase, medido en el min 8.`,
-    fine: "El rol de cada campeón se infiere de sus etiquetas y puede fallar en elecciones poco habituales.",
+    metaLine: (mode: string, min: number) => `${mode}, min ${min}.`,
+    fine: "Los roles se infieren de los campeones y sus hechizos, y pueden fallar en elecciones poco habituales.",
   },
 
   draftView: {
     title: "Draft",
-    unitLine: "probabilidad de ganar por cada 1.000 de oro de ventaja",
-    emptyTitle: "Elige diez campeones y mira qué ventaja gana.",
+    unitLine: (min: number) => `probabilidad de ganar que suma con oro parejo, min ${min}`,
+    emptyTitle: "Elige diez campeones y mira qué puede decidir la partida.",
     mapCaption: "Tu equipo empieza abajo a la izquierda, en el lado azul.",
     value: "valor",
     emptyBody: "Elígelos uno por uno abajo, o llena los dos equipos al azar para ver qué dice el modelo.",
-    intro: "Elige los campeones de los dos equipos. Para cada uno verás cuánto sube la probabilidad de ganar de su equipo con 1.000 de oro de ventaja en ese campeón. Se mide por clase (posición + tipo), no por el campeón concreto.",
+    intro: "Elige los campeones de los dos equipos. Verás qué línea puede mover más la partida, a qué equipo favorece el oro parejo en cada minuto y qué campeones suelen ponerse adelante.",
     randomDraft: "Draft al azar",
-    needRival: "Elige al menos un campeón rival para ver su win condition.",
+    needRival: "Elige los dos campeones de una línea para ver cuánto puede mover.",
     randomTeam: "Equipo al azar",
     clearDraft: "Vaciar draft",
     yourTeam: "Tu equipo",
@@ -248,22 +247,41 @@ export const es = {
   winCon: {
     titleMatch: "A qué prestar atención, se sabía antes de empezar",
     and: "y",
-    marksmanPre: (n: number) => (n > 1 ? "Sus tiradores, " : "Su tirador, "),
-    marksmanPost: (n: number) => (n > 1 ? ", son las win conditions confirmadas." : ", es la win condition confirmada."),
-    marksmanWhy: (n: number) =>
-      `Los tiradores son la única clase que el modelo confirma que convierte el oro en victorias más rápido: entre 2% y 5% más por cada 1.000 de oro que el resto de su rol. ${n > 1 ? "No los dejes ponerse adelante." : "No lo dejes ponerse adelante."}`,
-    noMarksman: "Ninguna línea rival se destaca.",
-    noMarksmanWhy: "El modelo no puede distinguir sus ventajas de oro, así que niega oro donde te salga más barato.",
-    ownMarksman: (champ: string, n: number) => n > 1
-      ? `De tu lado, ${champ} son a quienes conviene alimentar: el oro de tus tiradores es el que mejor rinde.`
-      : `De tu lado, ${champ} es a quien conviene alimentar: el oro de tu tirador es el que mejor rinde.`,
-    earlyRule: "El oro de los minutos 8 a 12 vale cerca del doble que el oro tardío, para los dos equipos.",
-    rest: "Fuera de los tiradores, estos valores están demasiado cerca para ordenarlos: sus rangos se pisan.",
-    confirmed: "win condition confirmada",
+    watch: (lanes: string, n: number) => (n > 1 ? `Las líneas a vigilar: ${lanes}.` : `La línea a vigilar: ${lanes}.`),
+    lane: (a: string, b: string, gold: string, min: number, pp: string, range: string) =>
+      `${a} vs ${b}: una ventaja de ${gold} de oro ahí en el min ${min} mueve una partida pareja ${pp} (${range}), hacia quien la consiga.`,
+    lane2: (a: string, b: string, pp: string, range: string) =>
+      `${a} vs ${b} queda cerca, con ${pp} (${range}): el modelo no distingue cuál pesa más.`,
+    even: (who: "ahead" | "behind" | "even", p: string, lo: string, hi: string, min: number) =>
+      who === "ahead" ? `Con el oro parejo en el min ${min}, el draft favorece a tu equipo: ${p} de ganar, entre ${lo} y ${hi}.`
+      : who === "behind" ? `Con el oro parejo en el min ${min}, el draft favorece al rival: tu equipo tiene ${p} de ganar, entre ${lo} y ${hi}.`
+      : `Con el oro parejo en el min ${min}, el draft no favorece claramente a nadie: ${p} de ganar, entre ${lo} y ${hi}.`,
+    evenGold: (youNeed: boolean, g: string) => youNeed
+      ? `Tu equipo necesita ir cerca de ${g} de oro arriba para quedar 50/50.`
+      : `El rival necesita ir cerca de ${g} de oro arriba para quedar 50/50.`,
+    ahead: (who: string, gold: string, n: number, min: number) =>
+      `Del otro lado, ${who} ${n > 1 ? "suelen" : "suele"} ponerse adelante: ${gold} de oro sobre la línea rival en el min ${min}, en promedio.`,
     aria: (v: string, lo: string, hi: string, sure: boolean) => `${v}, entre ${lo} y ${hi}${sure ? "" : ", no seguro"}`,
-    threat: (min: number, champ: string, lane: string, gold: string, ch: string) =>
-      `Mayor amenaza en el min ${min}: ${champ} (${lane}), ${gold} de oro de ventaja sobre la línea ${lane} de tu equipo, ${ch} para tu equipo.`,
-    noThreat: (min: number) => `En el min ${min} ninguna línea rival iba arriba de la tuya.`,
+    met: (lane: string, gold: string, ahead: boolean, min: number, ch: string) =>
+      `Lo que pasó: en el min ${min} tu equipo iba ${gold} de oro ${ahead ? "arriba" : "abajo"} en ${lane}, lo que vale ${ch} de probabilidad de ganar.`,
+    notMet: (lane: string, gold: string, ahead: boolean, min: number, ch: string) =>
+      `Lo que pasó: ${lane} se mantuvo cerca. En el min ${min} tu equipo iba ${gold} de oro ${ahead ? "arriba" : "abajo"} ahí, lo que vale ${ch} de probabilidad de ganar.`,
+    notMetEven: (lane: string, min: number) => `Lo que pasó: ${lane} iba parejo en el min ${min}.`,
+  },
+
+  swings: {
+    title: (min: number) => `Cuánto puede mover cada línea en el min ${min}`,
+    intro: "Cuánto mueve una partida pareja una ventaja clara de oro en cada línea, hacia el equipo que la consiga. Primero la que más mueve.",
+    vs: (a: string, b: string) => `${a} vs ${b}`,
+    aria: (lane: string, pp: string, range: string) => `${lane}: ${pp} de probabilidad de ganar, entre ${range}`,
+    lead: (g: string) => `con ${g} de oro de ventaja`,
+    kill: (pp: string) => `una kill: cerca de ${pp}%`,
+    fine: "Una ventaja clara es la que se supera en cerca de una de cada tres partidas, para cualquiera de los dos lados, con estos dos campeones. Una kill cuenta como un cambio de 600 de oro (+300 y −300), sin placas ni experiencia. La misma ventaja vale cerca de 1,5 veces más en el min 8 que en el 20.",
+    evenCaption: "Minutos: la probabilidad de ganar de tu equipo si todas las líneas van parejas en oro.",
+    usual: (g: string) => `suele ir ${g} de oro`,
+    swingy: "línea volátil",
+    steady: "línea estable",
+    boardFine: "Cada campeón se compara con uno promedio, con el oro parejo. “Suele ir” es su ventaja de oro promedio sobre la línea rival. Parte puede deberse a quién juega el campeón, y no al campeón.",
   },
 
   tip: { label: "Qué significa" },

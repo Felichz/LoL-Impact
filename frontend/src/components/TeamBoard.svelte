@@ -1,28 +1,30 @@
 <script lang="ts" module>
   import type { Role } from "../lib/api";
-  export interface PickRow { key: string; role: Role; champ: string; tags?: string[]; value?: number; se?: number; sure?: boolean }
+  export interface PickRow { key: string; role: Role; champ: string; tags?: string[]; value?: number; lo?: number; hi?: number; sure?: boolean; watch?: boolean; note?: string }
 </script>
 
 <script lang="ts">
-  /* One team as a pick-and-ban graphic: portrait, name, and what its gold is worth with its 95% range.
+  /* One team as a pick-and-ban graphic: portrait, name, and what it adds at even gold with its 95% range.
      The rival's board is mirrored, so the two teams face each other. */
   import type { Snippet } from "svelte";
   import { champions } from "../lib/champions.svelte";
-  import { chance, range } from "../lib/format";
+  import { chance, range, signed } from "../lib/format";
   import { i18n } from "../lib/i18n.svelte";
-  import { classes, isMarksman } from "../lib/story";
+  import { classes } from "../lib/story";
   import RoleIcon from "./RoleIcon.svelte";
   import RangeBar from "./RangeBar.svelte";
   import Tip from "./Tip.svelte";
 
-  let { title, unit, tone, rows, max = 25, action, name }: {
-    title: string; unit: string; tone: "you" | "riv"; rows: PickRow[]; max?: number;
+  let { title, unit, tone, rows, action, name }: {
+    title: string; unit: string; tone: "you" | "riv"; rows: PickRow[];
     action?: Snippet; name?: Snippet<[PickRow]>;
   } = $props();
 
   const t = $derived(i18n.t);
-  const MIN = -5;
-  const x = (v: number) => ((v - MIN) / (max - MIN)) * 100;
+  const MAX = 15;
+  const x = (v: number) => ((v + MAX) / (2 * MAX)) * 100;
+  /** whose color a value takes: the team it helps */
+  const helps = (v: number) => (v >= 0 ? tone : tone === "you" ? "riv" : "you");
 </script>
 
 <section class="board panel {tone}" aria-label={title}>
@@ -32,29 +34,29 @@
   </header>
   <div class="scale small" aria-hidden="true">
     <span class="u">{unit}</span>
-    <span class="sx">{#each [0, 10, 20, 30].filter((v) => v < max) as v}<b style:left="{x(v)}%">{v}</b>{/each}</span>
+    <span class="sx">{#each [-10, 0, 10] as v}<b style:left="{x(v)}%">{signed(v)}</b>{/each}</span>
   </div>
   {#each rows as r (r.key)}
     {@const role = t.common.role[r.role] ?? r.role}
     {@const has = r.champ && r.value != null}
     {@const cl = classes(r.tags ?? [], role)}
     <div class="pick" class:empty={!r.champ}>
-      <div class="por" class:wc={tone === "riv" && isMarksman({ tags: r.tags ?? [] })}>
+      <div class="por" class:wc={r.watch}>
         {#if r.champ}<img src={champions.tile(r.champ)} alt="" loading="lazy" />{/if}
       </div>
       <div class="mid">
         <span class="rl"><RoleIcon role={r.role} size={11} />{role}</span>
         {#if name}{@render name(r)}{:else}<b class="nm">{champions.name(r.champ)}</b>{/if}
         {#if has}
-          <span class="small cl">{cl.join(", ") || t.draftView.noClass}{#if tone === "riv" && isMarksman({ tags: r.tags ?? [] })}, {t.winCon.confirmed}{/if}</span>
-          <RangeBar v={r.value!} lo={r.value! - 1.96 * r.se!} hi={r.value! + 1.96 * r.se!} sure={!!r.sure} min={MIN} {max} {tone}
-            label={t.winCon.aria(chance(r.value!, 1), chance(r.value! - 1.96 * r.se!, 1), chance(r.value! + 1.96 * r.se!, 1), !!r.sure)} />
+          <span class="small cl">{r.note || cl.join(", ") || t.draftView.noClass}</span>
+          <RangeBar v={r.value!} lo={r.lo!} hi={r.hi!} sure={!!r.sure} min={-MAX} max={MAX} tone={helps(r.value!)}
+            label={t.winCon.aria(chance(r.value!, 1), chance(r.lo!, 1), chance(r.hi!, 1), !!r.sure)} />
         {/if}
       </div>
       <div class="vv">
         {#if has}
-          <b class={r.sure ? `${tone}-c` : ""}>{chance(r.value!, 1)}</b>
-          <span class="small">{range(r.value! - 1.96 * r.se!, r.value! + 1.96 * r.se!)}</span>
+          <b class={r.sure ? `${helps(r.value!)}-c` : ""}>{chance(r.value!, 1)}</b>
+          <span class="small">{range(r.lo!, r.hi!)}</span>
           {#if !r.sure}<span class="small no">{t.common.notSure}<Tip text={t.common.notSureTip} /></span>{/if}
         {/if}
       </div>

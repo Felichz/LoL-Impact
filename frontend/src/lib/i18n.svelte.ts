@@ -58,8 +58,4 @@ const SERVER_EN: Record<string, string> = {
   "sin claves API vivas": "no live API keys",
   "cuenta no encontrada": "account not found",
   "No hay partida en curso para esa cuenta.": "No game in progress for that account.",
-  "1 kill temprana ≈ intercambio de 600g en la línea (+300 asesino, −300 víctima), sin placas ni EXP. Impacto por CLASE, min 8.":
-    "1 early kill ≈ a 600g swing in lane (+300 for the killer, −300 for the victim), not counting plates or XP. Impact by class, at min 8.",
-  "conversión por CLASE (rol + tags); la instancia concreta no es distinguible de su clase con los datos actuales":
-    "conversion by class (role + tags); the specific champion isn't distinguishable from its class with the current data",
 };

@@ -1,37 +1,23 @@
-"""Match analysis served with the v3 model.
+"""Match analysis served with the v4 model (model.py).
 
-- Win-probability curve per landmark with an uncertainty band (delta method).
-- Waterfall of contributions by role/tag with per-bar identifiability
-  state (solid = identified, dotted = covers zero).
+- Win-probability curve per landmark with an uncertainty band (delta method), split into
+  what the draft was worth at equal gold and what each lane's gold lead added.
 - Descriptive gold percentiles by role/landmark (dataset reference).
 """
 import json
-import math
 import os
 
 import numpy as np
 
-from .features import LANDMARKS, ROLES, TAG_KEYS
-from .paths import ASSETS_DIR, data_or_asset
+from . import model
+from .features import ROLES
+from .paths import ASSETS_DIR
 
-MODEL_PATH = data_or_asset(os.path.join("models", "model_v3_full.json"), "model_v3_full.json")
 # gold_adv quantiles by (role, landmark); regenerated with `python -m app.build_assets`
 REF_PATH = os.path.join(ASSETS_DIR, "gold_quantiles.json")
 _PROBS = None
 
-_model = None
 _ref = None
-
-
-def sigmoid(x):
-    return 1.0 / (1.0 + math.exp(-max(min(x, 30), -30)))
-
-
-def model():
-    global _model
-    if _model is None:
-        _model = json.load(open(MODEL_PATH, encoding="utf-8"))
-    return _model
 
 
 def reference():
@@ -54,84 +40,39 @@ def percentile(role, landmark, gold_adv):
     return float(np.interp(gold_adv, ref[1], _PROBS))
 
 
-def _x_vector(lm, players, patch):
-    """Design vector for one match (training columns)."""
-    L = model()["landmarks"][lm]
-    order = L["col_order"]
-    x = {nm: 0.0 for nm in order}
-    blue = [p for p in players if p["side"] == "blue"]
-    red = [p for p in players if p["side"] == "red"]
-
-    def add(col, val):
-        if col in x:
-            x[col] += val
-
-    for p in blue:
-        add(f"rol_gold:{p['role']}", p["gold_adv"] / 1000.0)
-        add(f"rol_cs:{p['role']}", p["cs_adv"] / 50.0)
-        for t in p["tags"]:
-            add(f"tag_gold:{t}", p["gold_adv"] / 1000.0)
-            add(f"tag_cs:{t}", p["cs_adv"] / 50.0)
-    for p in red:
-        add(f"rol_gold:{p['role']}", -p["gold_adv"] / 1000.0)
-        add(f"rol_cs:{p['role']}", -p["cs_adv"] / 50.0)
-        for t in p["tags"]:
-            add(f"tag_gold:{t}", -p["gold_adv"] / 1000.0)
-            add(f"tag_cs:{t}", -p["cs_adv"] / 50.0)
-    pk = f"patch:{patch}"
-    if pk in x:
-        x[pk] = 1.0
-    return np.array([x[nm] for nm in order], dtype=float)
-
-
 def winprob_curve(landmark_rows):
-    """[(minute, p_blue, lo, hi, per-role/tag contributions with a flag)]."""
+    """Per minute: win chance of blue with its 95% range, the draft's part and each lane's part."""
     out = []
     for row in landmark_rows:
-        lm = str(row["landmark"])
-        if lm not in model()["landmarks"]:
+        m = row["landmark"]
+        if m not in model.minutes():
             continue
-        L = model()["landmarks"][lm]
-        x = _x_vector(lm, row["players"], row["patch"])
-        beta = np.array([L["coefs"][nm] for nm in L["col_order"]])
-        logit = L["intercept"] + float(x @ beta)
-        cov = np.array(L["cov"])
-        var = float(x @ cov @ x)
-        se = math.sqrt(max(var, 0.0))
-        p = sigmoid(logit)
-        lo, hi = sigmoid(logit - 1.96 * se), sigmoid(logit + 1.96 * se)
-        contribs = _contributions(row, beta, L["col_order"], cov)
+        M = model.minute(m)
+        by = {(p["side"], p["role"]): p for p in row["players"]}
+        lanes = {}
+        draft, extra = model.strength_vector(
+            M, [(1 if p["side"] == "blue" else -1, p["champ"]) for p in row["players"]])
+        draft[0] = 1.0
+        x, total_extra = dict(draft), extra
+        for r, role in enumerate(ROLES):
+            a, b = by.get(("blue", role)), by.get(("red", role))
+            if not (a and b):
+                continue
+            ga, gb = a["gold_adv"] / 1000.0, b["gold_adv"] / 1000.0
+            lx, le = model.lane_vector(M, r, a["champ"], b["champ"], ga, gb)
+            lanes[role] = (lx, le, ga - gb)
+            total_extra += le
+            for c, v in lx.items():
+                model.add(x, c, v)
+        logit, se = M.read(x, total_extra)
         out.append({
-            "landmark": row["landmark"], "p_blue": p, "lo": lo, "hi": hi,
-            "confidence": L["accuracy_test"], "contribs": contribs,
+            "landmark": m, "p_blue": model.sigmoid(logit),
+            "lo": model.sigmoid(logit - model.Z * se), "hi": model.sigmoid(logit + model.Z * se),
+            "confidence": M.L["accuracy_test"],
+            "draft": model.effect(*M.read(draft, extra)),
+            "contribs": [{"rol": role, **model.effect(*M.read(lx, le)), "val_k": round(v, 2)}
+                         for role, (lx, le, v) in lanes.items()],
         })
-    return out
-
-
-def _contributions(row, beta, order, cov):
-    """Per-role contribution (pp) with per-bar SE -> per-bar state.
-
-    SE of (beta_r * val) with val a fixed observed value: approx |val| * SE(beta_r).
-    Identified (solid) if |pp| > 1.96*SE; otherwise dotted (covers zero).
-    """
-    beta_map = {nm: b for nm, b in zip(order, beta)}
-    idx = {nm: i for i, nm in enumerate(order)}
-    out = []
-    blue = [p for p in row["players"] if p["side"] == "blue"]
-    red = [p for p in row["players"] if p["side"] == "red"]
-    for r_ in ROLES:
-        val = (sum(p["gold_adv"] for p in blue if p["role"] == r_)
-               - sum(p["gold_adv"] for p in red if p["role"] == r_)) / 1000.0
-        nm = f"rol_gold:{r_}"
-        if nm not in idx:
-            continue
-        beta_r = beta_map[nm]
-        se_beta = math.sqrt(max(cov[idx[nm], idx[nm]], 0.0))
-        pp = beta_r * val * 25.0
-        se_pp = se_beta * abs(val) * 25.0
-        out.append({"rol": r_, "pp": float(pp), "se_pp": float(se_pp),
-                    "identificado": bool(abs(pp) > 1.96 * se_pp),
-                    "val_k": round(val, 2)})
     return out
 
 
@@ -152,7 +93,6 @@ def analyze_match(match, tl):
                 "tags": p["tags"],
             })
     info = match["info"]
-    me_first = info["participants"][0]
     return {
         "match_id": match["metadata"]["matchId"],
         "patch": rows[0]["patch"] if rows else "",

@@ -2,7 +2,7 @@
   /* A value with its 95% range: a soft bar that brightens toward its far end, an ink tick for the value,
      a zero line. Not sure: the bar is hatched. `flip` grows positive values to the left, toward your team. */
   let { v, lo, hi, sure, min, max, tone, flip = false, label }:
-    { v: number; lo: number; hi: number; sure: boolean; min: number; max: number; tone: "you" | "riv"; flip?: boolean; label: string } = $props();
+    { v: number; lo: number; hi: number; sure: boolean; min: number; max: number; tone: "you" | "riv" | "ink"; flip?: boolean; label: string } = $props();
   const x = (n: number) => {
     const p = ((Math.min(Math.max(n, min), max) - min) / (max - min)) * 100;
     return flip ? 100 - p : p;
@@ -31,6 +31,7 @@
   .iv.right { background-image: linear-gradient(90deg, color-mix(in srgb, var(--c) 45%, transparent), var(--c)); }
   .you { --c: var(--you); }
   .riv { --c: var(--rival); }
+  .ink { --c: var(--ink-3); }
   .iv.unsure { background-image: repeating-linear-gradient(120deg, var(--ink-3) 0 1px, transparent 1px 5px); box-shadow: inset 0 0 0 1px var(--edge); }
   .pt { top: 4px; width: 3px; height: 16px; margin-left: -1.5px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 2px var(--panel); }
 </style>

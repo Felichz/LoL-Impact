@@ -14,12 +14,10 @@ os.environ["RIOT_API_KEY"] = ""
 
 import pytest  # noqa: E402
 
-from app import analysis, build_index, features, main  # noqa: E402
+from app import build_index, features, main  # noqa: E402
 from app.paths import ASSETS_DIR  # noqa: E402
 from app.riot import RiotClient  # noqa: E402
 
-analysis.MODEL_PATH = os.path.join(ASSETS_DIR, "model_v3_full.json")
-analysis._model = None
 with open(os.path.join(ASSETS_DIR, "ddragon_tags.json"), encoding="utf-8") as f:
     features._tags_cache = json.load(f)
 build_index.IDX_PATH = os.path.join(_TMP, "no-index.json")

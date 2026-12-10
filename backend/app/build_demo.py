@@ -5,14 +5,16 @@
 Fetches (or reuses) the account's latest ranked games, runs the same analysis the API serves,
 and removes every other player's Riot ID. If the cache holds `live_game.json`
 ({"game": spectator-v5 game, "puuid": viewer}), it also stores that game's Live analysis
-(champions only, no names).
+(champions only, no names). Without a live key it rebuilds the current snapshot with the current
+model, from the games in the cache.
 """
 import json
 import os
 import shutil
 import sys
 
-from . import analysis, main
+from . import analysis, demo, main
+from .features import match_rows
 from .paths import ASSETS_DIR, CACHE_DIR
 from .riot import load_json
 
@@ -37,11 +39,20 @@ def write(path, obj):
 def build(riot_id, captured):
     name = riot_id.partition("#")[0]
     prof = None
-    for ev in main._profile_events(riot_id, "LAS"):
-        if ev["type"] == "done":
-            prof = ev["profile"]
-        elif ev["type"] == "error":
-            raise SystemExit(ev["detail"])
+    if main.client.alive:
+        for ev in main._profile_events(riot_id, "LAS"):
+            if ev["type"] == "done":
+                prof = ev["profile"]
+            elif ev["type"] == "error":
+                raise SystemExit(ev["detail"])
+    else:  # no key: the same games again, read by the current model
+        prof = demo.profile()
+        for e in prof["matches"]:
+            m, tl = main.match_from_cache(e["match_id"]), main.timeline_from_cache(e["match_id"])
+            if not (m and tl):
+                raise SystemExit(f"{e['match_id']} is not in the cache")
+            e["curve"] = [{"m": c["landmark"], "p": c["p_blue"]}
+                          for c in analysis.winprob_curve(match_rows(m, tl))]
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
     kept = []

@@ -23,11 +23,13 @@ export function interval(lo95: number, hi95: number, z: number) {
 
 /** Win-chance points shown as "+18%" (they are percentage points of win probability). */
 export const chance = (pp: number, d = 0) => `${dec(signed(pp, d))}%`;
+/** An effect that can go either way: "±18%". */
+export const either = (pp: number) => `±${Math.round(pp)}%`;
 /** Gold lead in thousands, signed: "+2.2k" ("+2,2k" in Spanish); a lead under 50 gold is "0". */
 export const goldK = (k: number) => (Math.abs(k) < 0.05 ? "0" : `${dec(signed(k, 1))}k`);
 /** The same, unsigned: "0.9k". */
 export const goldAbs = (k: number) => (Math.abs(k) < 0.05 ? "0" : `${dec(Math.abs(k).toFixed(1))}k`);
-const dec = (s: string) => (i18n.lang === "es" ? s.replace(".", ",") : s);
+export const dec = (s: string) => (i18n.lang === "es" ? s.replace(".", ",") : s);
 
 /** First letter in upper case (server notes come in lower case). */
 export const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
@@ -47,6 +49,9 @@ export const range = (lo: number, hi: number) => {
   const d = Math.abs(hi - lo) < 3 ? 1 : 0;
   return i18n.t.common.range(dec(signed(lo, d)), dec(signed(hi, d)));
 };
+
+/** A range of unsigned points, "20 to 25". */
+export const plainRange = (lo: number, hi: number) => i18n.t.common.range(`${Math.round(lo)}`, `${Math.round(hi)}`);
 
 /** "Jinx, Ahri and Lux" in the UI language. */
 export const listed = (xs: string[]) =>

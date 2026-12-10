@@ -16,8 +16,8 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import analysis, build_index, demo
-from .features import ROLES, TAG_KEYS, champ_tags
+from . import analysis, build_index, demo, model
+from .features import ROLES, champ_tags
 from .paths import CACHE_DIR, DATA_DIR
 from .riot import PLATFORM, RiotClient, load_json, resolve_riot_id, save_json
 FRONTEND = os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "dist")
@@ -76,7 +76,7 @@ def fetch_timeline(match_id, region="LAS"):
 def health():
     return {"ok": True, "claves_vivas": len(client.alive),
             "claves_muertas": len(client.dead),
-            "modelo": analysis.model().get("version"),
+            "modelo": model.model()["version"],
             "demo": demo.info()}
 
 
@@ -227,38 +227,10 @@ class Draft(BaseModel):
 
 @app.post("/api/draft")
 def draft(d: Draft):
-    import math as _m
-    L = analysis.model()["landmarks"].get("10") or analysis.model()["landmarks"]["8"]
-    beta = L["coefs"]
-    order = L["col_order"]
-    cov = {a: {b: cov_m for b, cov_m in zip(order, row)}
-           for a, row in zip(order, (r for r in L["cov"]))}
-
-    def conv(champ, role):
-        col_name = f"rol_gold:{role}"
-        parts = [beta.get(col_name, 0.0)]
-        tags = champ_tags(champ)
-        for t in tags:
-            parts.append(beta.get(f"tag_gold:{t}", 0.0))
-        slope = sum(parts)
-        var = cov.get(col_name, {}).get(col_name, 0.0)
-        # conservative approximation: sum of role and tag variances
-        for t in tags:
-            var += cov.get(f"tag_gold:{t}", {}).get(f"tag_gold:{t}", 0.0)
-        # betas are already in k-gold units -> pp per 1000g = beta * 25
-        se = _m.sqrt(max(var, 0.0)) * 25
-        pp = slope * 25
-        return {"champ": champ, "role": role, "tags": tags,
-                "pp_por_1000g": round(pp, 1), "se": round(se, 1),
-                "identificado": bool(abs(pp) > 1.96 * se)}
-
-    out = {"blue": [conv(d.blue[r], r) for r in ROLES if d.blue.get(r)],
-           "red": [conv(d.red[r], r) for r in ROLES if d.red.get(r)],
-           "nota": ("conversión por CLASE (rol + tags); la instancia concreta "
-                    "no es distinguible de su clase con los datos actuales"),
-           "tags_identificables": [t for t in TAG_KEYS
-                                   if abs(beta.get(f"tag_gold:{t}", 0)) > 0]}
-    return out
+    """What a draft (complete or not) says before the game, minute by minute."""
+    entry = lambda side: [{"champ": side[r], "role": r, "tags": champ_tags(side[r])}
+                          for r in ROLES if side.get(r)]
+    return {"blue": entry(d.blue), "red": entry(d.red), "reading": model.reading(d.blue, d.red)}
 
 
 def _champ_id_map():
@@ -267,7 +239,7 @@ def _champ_id_map():
     p = os.path.join(CACHE_DIR, "champions.json")
     m = load_json(p)
     if m:
-        return m
+        return {int(k): v for k, v in m.items()}  # JSON turns the ids into strings
     v = json.loads(urllib.request.urlopen(
         "https://ddragon.leagueoflegends.com/api/versions.json", timeout=20).read())[0]
     data = json.loads(urllib.request.urlopen(
@@ -278,35 +250,9 @@ def _champ_id_map():
     return m
 
 
-def _infer_roles(champs):
-    """Role suggested from champion tags; the user can correct it in the UI."""
-    from .features import champ_tags
-    taken = set()
-    out = {}
-    priority = [("UTILITY", lambda t: "Support" in t),
-                ("BOTTOM", lambda t: "Marksman" in t and "Support" not in t),
-                ("MIDDLE", lambda t: "Mage" in t or "Assassin" in t),
-                ("TOP", lambda t: "Tank" in t or "Fighter" in t)]
-    for role, test in priority:
-        for c in champs:
-            if c in out:
-                continue
-            if test(champ_tags(c)):
-                out[c] = role
-                break
-    for c in champs:
-        if c not in out:
-            out[c] = "JUNGLE"
-    return out
-
-
 @app.get("/api/live")
 def live(riot_id: str, region: str = "LAS"):
-    """Game in progress: which lanes pay off for early kills.
-
-    Explicit assumption: 1 kill in lane = a ~600g swing in the
-    gold differential (+300 killer, -300 victim), no plates or EXP.
-    """
+    """Game in progress: the draft's reading, with roles inferred from champions and Smite."""
     name, _, tag = riot_id.partition("#")
     if not client.alive and demo.is_demo(riot_id) and demo.live():
         return demo.live()
@@ -327,45 +273,21 @@ def live(riot_id: str, region: str = "LAS"):
 
 def live_from_game(game, puuid):
     """The Live analysis of a spectator-v5 game, seen from the team of `puuid`."""
-    import math as _m
     idmap = _champ_id_map()
-    champs = {}
-    for t in (100, 200):
-        members = [idmap.get(p["championId"], f"?{p['championId']}")
-                   for p in game["participants"] if p["teamId"] == t]
-        champs["blue" if t == 100 else "red"] = members
-    roles = {**_infer_roles(champs["blue"]), **_infer_roles(champs["red"])}
-
-    L = analysis.model()["landmarks"].get("8") or analysis.model()["landmarks"]["10"]
-    beta = L["coefs"]
-    order = L["col_order"]
-    cov = {a: dict(zip(order, row)) for a, row in zip(order, L["cov"])}
-
-    def conv(champ, role):
-        nm = f"rol_gold:{role}"
-        tags = champ_tags(champ)
-        slope = beta.get(nm, 0.0) + sum(beta.get(f"tag_gold:{t}", 0.0) for t in tags)
-        var = cov.get(nm, {}).get(nm, 0.0) + sum(
-            cov.get(f"tag_gold:{t}", {}).get(f"tag_gold:{t}", 0.0) for t in tags)
-        se = _m.sqrt(max(var, 0.0)) * 25
-        pp1000 = slope * 25
-        return {"champ": champ, "role": role, "tags": tags,
-                "pp1000": round(pp1000, 1), "se": round(se, 1),
-                "kill1": round(pp1000 * 0.6, 1), "kill2": round(pp1000 * 1.2, 1),
-                "se_kill2": round(se * 1.2, 1),
-                "identificado": bool(abs(pp1000) > 1.96 * se)}
-
     out = {"en_partida": True, "gameMode": game.get("gameMode"),
-           "minutos": round(game.get("gameLength", 0) / 60, 1),
-           "nota": "1 kill temprana ≈ intercambio de 600g en la línea "
-                   "(+300 asesino, −300 víctima), sin placas ni EXP. "
-                   "Impacto por CLASE, min 8.",
-           "blue": [], "red": []}
+           "minutos": round(game.get("gameLength", 0) / 60, 1)}
     me_team = next((p["teamId"] for p in game["participants"] if p["puuid"] == puuid), None)
     out["tu_lado"] = "blue" if me_team == 100 else "red"
-    for side in ("blue", "red"):
-        for c in champs[side]:
-            out[side].append(conv(c, roles.get(c, "JUNGLE")))
+    picks = {}
+    for side, team in (("blue", 100), ("red", 200)):
+        players = [(idmap.get(p["championId"], f"?{p['championId']}"),
+                    {p[k] for k in ("spell1Id", "spell2Id") if p.get(k)})
+                   for p in game["participants"] if p["teamId"] == team][:5]
+        roles = model.infer_roles(players)
+        picks[side] = {roles[c]: c for c, _ in players}
+        out[side] = [{"champ": picks[side][r], "role": r, "tags": champ_tags(picks[side][r])}
+                     for r in ROLES if r in picks[side]]
+    out["reading"] = model.reading(picks["blue"], picks["red"])
     return out
 
 

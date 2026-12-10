@@ -1,36 +1,48 @@
 <script lang="ts">
-  /* The rival's win condition in words: the one class whose gold the model confirms converts better. */
+  /* What the draft says before the game, in words: the lane to watch, who even gold favors, and which
+     rivals usually get ahead. */
   import type { Snippet } from "svelte";
   import { champions } from "../lib/champions.svelte";
-  import { listed } from "../lib/format";
+  import { either, goldAbs, listed, pct, plainRange } from "../lib/format";
   import { i18n } from "../lib/i18n.svelte";
-  import { isMarksman, type WCEntry } from "../lib/story";
+  import { snowballers, standing, watched, type Read } from "../lib/story";
 
-  let { rival, own = [], big = false, early = false, split = false, more }:
-    { rival: WCEntry[]; own?: WCEntry[]; big?: boolean; early?: boolean; split?: boolean; more?: Snippet } = $props();
+  let { read, big = false, split = false, more }:
+    { read: Read; big?: boolean; split?: boolean; more?: Snippet } = $props();
   const t = $derived(i18n.t.winCon);
-  const mk = $derived(rival.filter(isMarksman));
-  const ownMk = $derived(own.filter(isMarksman));
-  const who = $derived(listed(mk.map((x) => `${champions.name(x.champ)} (${i18n.t.common.role[x.role] ?? x.role})`)));
+  const lanes = $derived(watched(read));
+  const names = $derived(listed(lanes.map((l) => i18n.t.verdict.lanePhrase[l.role])));
+  const rivals = $derived(snowballers(read));
+  const even = $derived(read.even);
 </script>
 
 <div class="wh" class:big class:split>
-  <p class="head">
-    {#if mk.length}{t.marksmanPre(mk.length)}<span class="riv-c">{who}</span>{t.marksmanPost(mk.length)}{:else}{t.noMarksman}{/if}
-  </p>
-  <div><p>{mk.length ? t.marksmanWhy(mk.length) : t.noMarksmanWhy}
-    {#if ownMk.length}{t.ownMarksman(listed(ownMk.map((x) => champions.name(x.champ))), ownMk.length)}{/if}
-    {#if early}{t.earlyRule}{/if}</p>{@render more?.()}</div>
+  <p class="head">{t.watch(names, lanes.length)}</p>
+  <div>
+    {#each lanes as l, i (l.role)}
+      <p>{i === 0
+        ? t.lane(champions.name(l.mine), champions.name(l.theirs), goldAbs(l.lead_k), read.m, either(l.pp), plainRange(l.lo, l.hi))
+        : t.lane2(champions.name(l.mine), champions.name(l.theirs), either(l.pp), plainRange(l.lo, l.hi))}</p>
+    {/each}
+    {#if even}
+      <p>{t.even(standing(even), pct(even.p), pct(even.lo), pct(even.hi), read.m)}
+        {#if standing(even) !== "even"}{t.evenGold(even.goldK > 0, goldAbs(even.goldK))}{/if}</p>
+    {/if}
+    {#if rivals.length}
+      <p>{t.ahead(listed(rivals.map((c) => champions.name(c.champ))), listed(rivals.map((c) => `+${c.lead}`)), rivals.length, read.m)}</p>
+    {/if}
+    {@render more?.()}
+  </div>
 </div>
 
 <style>
   .wh { display: grid; gap: 8px; }
-  p { font-size: 14px; line-height: 1.55; color: var(--ink-2); max-width: 66ch; text-wrap: pretty; }
+  .wh > div { display: grid; gap: 8px; align-content: start; max-width: 66ch; }
+  .wh > div > :global(p) { font-size: 14px; line-height: 1.55; color: var(--ink-2); max-width: 66ch; text-wrap: pretty; }
   .head { font-size: 22px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; word-spacing: 0.04em; color: var(--ink); text-wrap: balance; }
-  div > div { display: grid; gap: 8px; max-width: 66ch; }
   .big { gap: 16px; }
   .split { grid-template-columns: 5fr 6fr; gap: 8px 32px; }
-  .big p { font-size: 16px; }
+  .wh.big > div > :global(p) { font-size: 16px; }
   .big .head { font-size: clamp(32px, 3.5vw, 48px); line-height: 1.06; letter-spacing: -0.034em; max-width: 20ch; }
   @media (max-width: 640px) { .split { grid-template-columns: 1fr; } }
 </style>

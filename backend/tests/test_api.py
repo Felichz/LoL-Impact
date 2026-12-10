@@ -14,34 +14,53 @@ def test_health_without_keys():
     assert r.status_code == 200
     body = r.json()
     assert {k: body[k] for k in ("ok", "claves_vivas", "claves_muertas", "modelo")} == {
-        "ok": True, "claves_vivas": 0, "claves_muertas": 0, "modelo": "v3-full"}
+        "ok": True, "claves_vivas": 0, "claves_muertas": 0, "modelo": "v4"}
     assert body["demo"]["riot_id"] == "LP Felix#LAS"
 
 
-def test_draft_garen_vs_darius():
-    r = client.post("/api/draft", json={"blue": {"TOP": "Garen"}, "red": {"TOP": "Darius"}})
+JAX_TEAM = {"TOP": "Jax", "JUNGLE": "Vi", "MIDDLE": "Akali", "BOTTOM": "Xayah", "UTILITY": "Soraka"}
+DARIUS_TEAM = {"TOP": "Darius", "JUNGLE": "Viego", "MIDDLE": "Galio", "BOTTOM": "Samira", "UTILITY": "Pyke"}
+
+
+def test_full_draft_reads_every_minute():
+    r = client.post("/api/draft", json={"blue": JAX_TEAM, "red": DARIUS_TEAM})
     assert r.status_code == 200
     body = r.json()
-    assert len(body["blue"]) == 1 and len(body["red"]) == 1
-    for side, champ in (("blue", "Garen"), ("red", "Darius")):
-        c = body[side][0]
-        assert c["champ"] == champ and c["role"] == "TOP"
-        assert sorted(c["tags"]) == ["Fighter", "Tank"]
-        # minute-10 model: role slope plus the Fighter and Tank adjustments, x25
-        assert c["pp_por_1000g"] == 10.9
-        assert c["se"] > 0
-        assert c["identificado"] == (abs(c["pp_por_1000g"]) > 1.96 * c["se"])
-    assert set(body["tags_identificables"]) <= {
-        "Tank", "Fighter", "Mage", "Assassin", "Marksman", "Support"}
+    assert [x["champ"] for x in body["red"]] == list(DARIUS_TEAM.values())
+    assert [x["m"] for x in body["reading"]] == [8, 10, 12, 15, 18, 20]
+    for x in body["reading"]:
+        assert 0 < x["even"]["lo"] < x["even"]["p"] < x["even"]["hi"] < 1
+        # a side the draft favors can give gold away and still be even
+        assert (x["even"]["p"] > 0.5) == (x["even"]["gold_k"] < 0)
+        assert len(x["lanes"]) == 5 and abs(sum(l["top"] for l in x["lanes"]) - 1) < 0.03
+        for l in x["lanes"]:
+            assert l["lo"] < l["pp"] < l["hi"]
+        assert max(x["lanes"], key=lambda l: l["pp"])["role"] == "BOTTOM"
 
 
-def test_draft_keeps_role_order_and_skips_empty_roles():
+def test_draft_mirrors_when_the_sides_swap():
+    read = lambda b, r: client.post("/api/draft", json={"blue": b, "red": r}).json()["reading"][3]
+    x, y = read(JAX_TEAM, DARIUS_TEAM), read(DARIUS_TEAM, JAX_TEAM)
+    for a, b in zip(x["lanes"], y["lanes"]):
+        assert abs(a["pp"] - b["pp"]) < 0.05
+    assert x["red"] == y["blue"]
+
+
+def test_partial_draft_keeps_role_order_and_reads_only_full_lanes():
     r = client.post("/api/draft", json={
-        "blue": {"UTILITY": "Lulu", "TOP": "Garen", "MIDDLE": ""},
-        "red": {}})
+        "blue": {"UTILITY": "Lulu", "TOP": "Garen", "MIDDLE": ""}, "red": {"TOP": "Darius"}})
     body = r.json()
     assert [c["role"] for c in body["blue"]] == ["TOP", "UTILITY"]
-    assert body["red"] == []
+    x = body["reading"][0]
+    assert x["even"] is None
+    assert [l["role"] for l in x["lanes"]] == ["TOP"]
+
+
+def test_a_champion_the_model_never_saw_reads_as_average():
+    r = client.post("/api/draft", json={"blue": {"TOP": "BrandNew"}, "red": {"TOP": "Darius"}})
+    c = r.json()["reading"][0]["blue"][0]
+    assert c["pp"] == 0 and c["lo"] < 0 < c["hi"] and not c["identificado"]
+    assert c["lead"] is None and c["vol"] is None
 
 
 def test_draft_rejects_missing_team():

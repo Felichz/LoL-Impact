@@ -34,7 +34,7 @@ export interface Profile {
   captured?: string;
 }
 
-export interface Contrib { rol: Role; pp: number; se_pp: number; identificado: boolean; val_k: number }
+export interface Contrib { rol: Role; pp: number; lo: number; hi: number; identificado: boolean; val_k: number }
 export interface CurvePoint {
   landmark: number; p_blue: number; lo: number; hi: number; confidence: number; contribs: Contrib[];
 }
@@ -48,16 +48,34 @@ export interface MatchDetail {
   final: { name: string; champ: string; kda: number[]; side: Side; win: boolean; damage: number }[];
 }
 
-export interface DraftEntry { champ: string; role: Role; tags: string[]; pp_por_1000g: number; se: number; identificado: boolean }
-export interface DraftResult { blue: DraftEntry[]; red: DraftEntry[]; nota: string }
-
-export interface LiveEntry {
-  champ: string; role: Role; tags: string[]; pp1000: number; se: number;
-  kill1: number; kill2: number; se_kill2: number; identificado: boolean;
+export interface PickEntry { champ: string; role: Role; tags: string[] }
+/** A champion at equal gold (win-chance points for its team), and how its lane usually goes. */
+export interface ChampRead {
+  champ: string; role: Role; pp: number; lo: number; hi: number; identificado: boolean;
+  /** usual gold lead over the opposite lane; null when it can't be told */
+  lead: number | null;
+  /** spread of its lane's gold, 1 = normal for the role; null with too few games */
+  vol: number | null;
 }
+/** One lane before the game: what a clear lead there is worth, to whichever side gets it. */
+export interface LaneSwing {
+  role: Role; blue: string; red: string; lead_k: number; kill: number;
+  pp: number; lo: number; hi: number;
+  /** chance that it's the lane that moves this game the most; only for full drafts */
+  top?: number;
+}
+/** What a draft says before the game, at one minute. */
+export interface DraftMinute {
+  m: number;
+  /** blue's win chance with every lane even, and the team gold (k) that would make it 50/50 */
+  even: { p: number; lo: number; hi: number; gold_k: number } | null;
+  lanes: LaneSwing[]; blue: ChampRead[]; red: ChampRead[];
+}
+export interface DraftResult { blue: PickEntry[]; red: PickEntry[]; reading: DraftMinute[] }
+
 export type LiveResult =
   | { en_partida: false; mensaje: string }
-  | { en_partida: true; gameMode: string; minutos: number; nota: string; tu_lado: Side; blue: LiveEntry[]; red: LiveEntry[]; demo?: boolean; captured?: string };
+  | { en_partida: true; gameMode: string; minutos: number; tu_lado: Side; blue: PickEntry[]; red: PickEntry[]; reading: DraftMinute[]; demo?: boolean; captured?: string };
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }

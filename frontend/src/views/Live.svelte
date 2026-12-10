@@ -1,17 +1,20 @@
 <script lang="ts">
-  import { api, ApiError, ROLES, type LiveEntry, type LiveResult } from "../lib/api";
+  import { api, ApiError, type LiveResult, type Role, type Side } from "../lib/api";
   import { app } from "../lib/state.svelte";
-    import { day } from "../lib/format";
+  import { day } from "../lib/format";
   import { i18n } from "../lib/i18n.svelte";
   import Loader from "../components/Loader.svelte";
+  import LaneSwings from "../components/LaneSwings.svelte";
+  import MinuteBar from "../components/MinuteBar.svelte";
   import Rift, { type Pin } from "../components/Rift.svelte";
   import TeamBoard, { type PickRow } from "../components/TeamBoard.svelte";
   import WinHead from "../components/WinHead.svelte";
-  import { isMarksman, type WCEntry } from "../lib/story";
+  import { laneNote, readFor, watched, type Read } from "../lib/story";
 
   let status = $state<"idle" | "loading" | "ok" | "error">("idle");
   let data = $state<LiveResult | null>(null);
   let error = $state("");
+  let sel = $state(3);
 
   const t = $derived(i18n.t.liveView);
   const tc = $derived(i18n.t.common);
@@ -40,6 +43,11 @@
       const res = await api.live(app.riotId.trim(), app.region);
       if (my !== seq) return;
       data = res;
+      // the next minute the model reads, from 10 on
+      if (res.en_partida) {
+        const next = res.reading.findIndex((r) => r.m >= Math.max(10, res.minutos));
+        sel = next < 0 ? res.reading.length - 1 : next;
+      }
       status = "ok";
     } catch (e) {
       if (my !== seq) return;
@@ -54,35 +62,38 @@
     }
   }
 
-  const sorted = (xs: LiveEntry[]) => [...xs].sort((a, b) => b.kill2 - a.kill2);
   const game = $derived(data && data.en_partida ? data : null);
-  const rivals = $derived(game ? sorted(game[game.tu_lado === "blue" ? "red" : "blue"]) : []);
-  const allies = $derived(game ? sorted(game[game.tu_lado]) : []);
-  const toWC = (xs: LiveEntry[]): WCEntry[] =>
-    xs.map((x) => ({ champ: x.champ, role: x.role, tags: x.tags, value: x.kill2, se: x.se_kill2, sure: x.identificado }));
+  const reads = $derived(game ? game.reading.map((d) => readFor(d, game.tu_lado)) : []);
+  const read = $derived(reads[sel]);
+  const points = $derived(reads.flatMap((r) => r.even ?? []));
+  const watch = $derived(new Set(read ? watched(read).map((l) => l.theirs) : []));
+  const other = (s: Side): Side => (s === "blue" ? "red" : "blue");
 
-  const rows = (xs: LiveEntry[]): PickRow[] =>
-    xs.map((x) => ({ key: x.champ, role: x.role, champ: x.champ, tags: x.tags, value: x.kill2, se: x.se_kill2, sure: x.identificado }));
-  const pins = $derived.by((): Pin[] => {
-    if (!game) return [];
-    return (["blue", "red"] as const).flatMap((side) =>
-      // roles are inferred and can repeat: one pin per spot
-      ROLES.flatMap((role) => game[side].find((x) => x.role === role) ?? []).map((x) =>
-        ({ champ: x.champ, role: x.role, side, wc: side !== game.tu_lado && isMarksman(x) })));
+  const rowsOf = (side: Side): PickRow[] => (game?.[side] ?? []).map((x) => {
+    const mine = side === game!.tu_lado;
+    const c = read?.[mine ? "mine" : "theirs"].find((y) => y.role === x.role);
+    return { key: x.champ, role: x.role, champ: x.champ, tags: x.tags, value: c?.pp, lo: c?.lo, hi: c?.hi,
+      sure: c?.identificado, watch: !mine && watch.has(x.champ), note: laneNote(c, i18n.t.swings) };
   });
+  const pins = $derived((["blue", "red"] as const).flatMap((side) => rowsOf(side).map((r): Pin =>
+    ({ champ: r.champ, role: r.role, side, wc: !!r.watch }))));
 
-  const SAMPLE: LiveEntry[] = [
-    { champ: "Jinx", role: "BOTTOM", tags: ["Marksman"], pp1000: 12.9, se: 2, kill1: 7.7, kill2: 15.5, se_kill2: 2.4, identificado: true },
-    { champ: "Ahri", role: "MIDDLE", tags: ["Mage", "Assassin"], pp1000: 11.1, se: 2.1, kill1: 6.7, kill2: 13.3, se_kill2: 2.5, identificado: true },
-    { champ: "Leona", role: "UTILITY", tags: ["Tank", "Support"], pp1000: 1.8, se: 1.8, kill1: 1.1, kill2: 2.1, se_kill2: 2.2, identificado: false },
-  ];
+  const sw = (role: Role, mine: string, theirs: string, pp: number, lead_k: number, kill: number) =>
+    ({ role, mine, theirs, blue: mine, red: theirs, pp, lo: pp - 2.5, hi: pp + 2.5, lead_k, kill });
+  const SAMPLE: Read = {
+    m: 10, mine: [], theirs: [], even: { m: 10, p: 0.44, lo: 0.37, hi: 0.49, goldK: 0.5 },
+    lanes: [
+      { ...sw("BOTTOM", "Ashe", "Samira", 17, 1, 10), top: 0.97 }, sw("TOP", "Ornn", "Darius", 13, 0.9, 8),
+      sw("MIDDLE", "Ahri", "Yone", 12, 0.8, 9), sw("JUNGLE", "Vi", "Graves", 11, 0.8, 8), sw("UTILITY", "Lulu", "Leona", 3, 0.5, 3),
+    ],
+  };
 </script>
 
 {#snippet preview()}
   <figure class="preview" aria-label={t.previewLabel}>
     <figcaption class="small">{t.previewCaption}</figcaption>
-    <WinHead rival={toWC(SAMPLE)} />
-    <TeamBoard title={i18n.t.draftView.rival} unit={t.scale} tone="riv" rows={rows(SAMPLE)} />
+    <WinHead read={SAMPLE} />
+    <LaneSwings read={SAMPLE} />
   </figure>
 {/snippet}
 
@@ -99,7 +110,7 @@
       </div>
       {#if game}
         <p class="small meta" role="status"><i></i>{t.metaLine(t.modeName(game.gameMode), Math.floor(game.minutos))}</p>
-        <WinHead rival={toWC(rivals)} own={toWC(allies)} big early />
+        {#if read}<WinHead {read} big />{/if}
         {#if game.demo}<p class="small"><b>{i18n.t.matches.demoTitle}:</b> {t.demoBody(day(game.captured ?? "", i18n.lang))}</p>{/if}
       {:else if status === "idle" && app.noKeys && app.demo?.live}
         <p class="lede">{t.demoOffer(day(app.demo.captured, i18n.lang))}</p>
@@ -119,18 +130,20 @@
     </div>
     {#if game}
       <figure class="map panel">
+        {#if points.length}<div class="mins"><MinuteBar {points} bind:selected={sel} /></div>{/if}
         <Rift {pins} yourSide={game.tu_lado} />
-        <figcaption class="small">{i18n.t.rift.captionPins}{#if pins.some((p) => p.wc)}{" "}{i18n.t.rift.dashed}{/if}</figcaption>
+        <figcaption class="small">{#if points.length}{i18n.t.swings.evenCaption}{" "}{/if}{i18n.t.rift.captionPins}{#if pins.some((p) => p.wc)}{" "}{i18n.t.rift.dashed}{/if}</figcaption>
       </figure>
     {/if}
   </div>
 
   {#if game}
+    {#if read?.lanes.length}<LaneSwings {read} />{/if}
     <div class="boards">
-      <TeamBoard title={i18n.t.draftView.yourTeam} unit={t.scale} tone="you" max={35} rows={rows(allies)} />
-      <TeamBoard title={i18n.t.draftView.rival} unit={t.scale} tone="riv" max={35} rows={rows(rivals)} />
+      <TeamBoard title={i18n.t.draftView.yourTeam} unit={i18n.t.draftView.unitLine(read?.m ?? 10)} tone="you" rows={rowsOf(game.tu_lado)} />
+      <TeamBoard title={i18n.t.draftView.rival} unit={i18n.t.draftView.unitLine(read?.m ?? 10)} tone="riv" rows={rowsOf(other(game.tu_lado))} />
     </div>
-    <p class="small fine">{i18n.t.winCon.rest} {t.fine}</p>
+    <p class="small fine">{i18n.t.swings.boardFine} {t.fine}</p>
   {:else if status === "idle" && (app.riotId.trim() || (app.noKeys && app.demo?.live))}
     {@render preview()}
   {/if}
@@ -146,6 +159,7 @@
   h1 { margin-right: 8px; font-size: 15px; font-weight: 600; line-height: 1; letter-spacing: -0.015em; color: var(--ink-3); }
   .say > .lede:last-of-type { max-width: 70ch; padding-top: 18px; border-top: 1px solid var(--rule); font-size: 14px; }
   figure.map { overflow: clip; }
+  .mins { padding: 8px; border-bottom: 1px solid var(--rule); }
   figure.map > :global(.rift) { margin: 10px 14px; width: auto; }
   figure.map figcaption { padding: 12px 18px 14px; border-top: 1px solid var(--rule); font-size: 12px; color: var(--ink-3); }
   .boards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
