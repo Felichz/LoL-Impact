@@ -230,8 +230,25 @@ kbd {
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
 
-/* the theme opens as a circle from its button (Header.svelte animates it) */
+/* The theme opens as a circle from its button, by transforms alone: the new page's group is a round clip
+   that scales up, and the page inside it scales down by as much and stays still (lib/theme-circle.ts). */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+:root[data-vt-new] { view-transition-name: theme-new; }
+/* Meanwhile nothing else animates but the button's icon: one repaint, not a color transition per element. */
+:root[data-vt-new] :not(.theme *), :root[data-vt-new] ::before, :root[data-vt-new] ::after { transition: none !important; }
+::view-transition-group(theme-new) {
+  inset: auto;
+  left: calc(var(--vt-x) - var(--vt-r)); top: calc(var(--vt-y) - var(--vt-r));
+  width: calc(2 * var(--vt-r)); height: calc(2 * var(--vt-r));
+  transform: scale(0.00001); transform-origin: 50% 50%;
+  border-radius: 50%; overflow: hidden; animation: none;
+}
+::view-transition-new(theme-new) {
+  left: calc(var(--vt-r) - var(--vt-x)); top: calc(var(--vt-r) - var(--vt-y));
+  width: 100vw; height: 100vh;
+  transform-origin: var(--vt-x) var(--vt-y);
+  animation: none; mix-blend-mode: normal;
+}
 
 @media (max-width: 1179px) { :root { --gutter: 20px; } }
 @media (max-width: 640px) { :root { --gutter: 16px; --r: 14px; } }

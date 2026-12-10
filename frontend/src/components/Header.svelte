@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { flushSync } from "svelte";
   import { app, type View } from "../lib/state.svelte";
   import { REGIONS } from "../lib/api";
   import { day, reducedMotion } from "../lib/format";
+  import { themeCircle } from "../lib/theme-circle";
   import { i18n, type Lang } from "../lib/i18n.svelte";
   import Segmented from "./Segmented.svelte";
   import Tip from "./Tip.svelte";
@@ -25,14 +25,7 @@
   function flip(e: MouseEvent) {
     const to = other;
     if (!document.startViewTransition || reducedMotion()) return app.setTheme(to);
-    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const x = r.left + r.width / 2, y = r.top + r.height / 2;
-    const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    const vt = document.startViewTransition(() => { app.setTheme(to); flushSync(); });
-    vt.ready.then(() => document.documentElement.animate(
-      { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
-      { duration: 520, easing: "cubic-bezier(0.5, 0, 0.1, 1)", pseudoElement: "::view-transition-new(root)" },
-    )).catch(() => {});
+    themeCircle(e.currentTarget as HTMLElement, () => app.setTheme(to));
   }
 </script>
 
