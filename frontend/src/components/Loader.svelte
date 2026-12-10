@@ -11,12 +11,13 @@
 </div>
 
 <style>
-  .loader { display: grid; justify-items: start; gap: 12px; max-width: 44ch; }
-  .mark { display: flex; gap: 4px; align-items: flex-end; height: 36px; }
-  .mark i { width: 12px; height: 36px; background: var(--you); transform-origin: bottom; animation: trade 0.9s var(--ease) infinite alternate; }
-  .mark i + i { background: var(--rival); animation-delay: -0.9s; }
-  @keyframes trade { from { transform: scaleY(0.35); } }
-  .l { font-size: 18px; font-weight: 700; }
-  .bar { width: 240px; max-width: 100%; height: 6px; background: var(--rule-2); }
+  .loader { display: grid; justify-items: start; gap: 12px; max-width: 44ch; animation: late 0.3s 0.18s backwards; }
+  .mark { display: flex; gap: 4px; height: 34px; }
+  .mark i { width: 8px; height: 22px; border-radius: 2.5px; background-image: linear-gradient(var(--you-2), var(--you)); animation: trade 0.8s var(--ease) infinite alternate; }
+  .mark i + i { background-image: linear-gradient(var(--rival-2), var(--rival)); animation-delay: -0.8s; }
+  @keyframes trade { to { transform: translateY(12px); } }
+  @keyframes late { from { opacity: 0; } }   /* a quick answer shows no loader */
+  .l { font-size: 16px; font-weight: 600; letter-spacing: -0.015em; }
+  .bar { width: 240px; max-width: 100%; height: 3px; border-radius: 2px; overflow: hidden; background: var(--rule); }
   .bar i { display: block; height: 100%; background: var(--ink); transform-origin: left; transition: transform 0.4s var(--ease); }
 </style>

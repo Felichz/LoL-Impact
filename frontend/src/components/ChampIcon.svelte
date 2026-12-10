@@ -14,7 +14,8 @@
 </span>
 
 <style>
-  .ci { flex: none; display: grid; place-items: center; overflow: hidden; background: var(--raise); font-size: 12px; font-weight: 700; color: var(--ink-3); }
+  .ci { position: relative; flex: none; display: grid; place-items: center; overflow: hidden; border-radius: 27%; background: var(--raise); font-size: 12px; font-weight: 600; color: var(--ink-3); }
+  .ci::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
   /* Data Dragon icons carry their own dark border: crop it */
-  img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); }
+  img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.14); }
 </style>

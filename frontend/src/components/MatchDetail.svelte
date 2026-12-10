@@ -8,6 +8,7 @@
   import BigFigure from "./BigFigure.svelte";
   import HeadToHead from "./HeadToHead.svelte";
   import Loader from "./Loader.svelte";
+  import RoleIcon from "./RoleIcon.svelte";
   import MinuteBar from "./MinuteBar.svelte";
   import Rift, { type Pin } from "./Rift.svelte";
   import Timeline from "./Timeline.svelte";
@@ -147,6 +148,7 @@
     }));
   });
   let picked = $state<Role | null>(null);
+  let hover = $state<Role | null>(null);
   const focused = $derived(picked ?? v?.decisive?.role ?? ((myRole || "MIDDLE") as Role));
   const read = $derived(lanesNow.find((l) => l.role === focused) ?? null);
   const champAt = (r: Role, mine: boolean) => champions.name(pins.find((p) => p.role === r && (p.side === side) === mine)?.champ ?? "");
@@ -171,9 +173,10 @@
   </div>
 {:else if data && v}
   {#if cur}
-    <div class="center">
-      <MinuteBar {points} bind:selected />
-      <div class="map"><Rift {pins} yourSide={side} lanes={lanesNow} {focused} onfocuslane={(r) => (picked = r)} /></div>
+    <div class="center panel">
+      <div class="mins"><MinuteBar {points} bind:selected /></div>
+      <div class="map"><Rift {pins} yourSide={side} lanes={lanesNow} {focused} bind:hover onfocuslane={(r) => (picked = r)} /></div>
+      <div class="under">
       {#if read}
         <p class="readout" aria-live="polite">
           <b>{t.rift.readoutTitle(t.common.role[read.role], cur.m, champAt(read.role, true), champAt(read.role, false))}</b>
@@ -183,17 +186,18 @@
         </p>
       {/if}
       <p class="small key">{t.rift.caption}{#if pins.some((p) => p.wc)}{" "}{t.rift.dashed}{/if}</p>
+      </div>
     </div>
   {/if}
 
   <div class="side">
-    <header class="plate" class:bare={!me}>
+    <header class="plate panel" class:bare={!me}>
       <div class="words">
         <h1>{#if me}{t.matchDetail.yourChamp(champions.name(me.champ))}{:else}{t.matchDetail.matchFallback(data.match_id)}{/if}</h1>
         <dl>
           {#if me}
             <div><dt>{t.matchDetail.facts.result}</dt><dd><i class:w={me.win}></i>{t.common[me.win ? "win" : "loss"]}</dd></div>
-            <div><dt>{t.matchDetail.facts.lane}</dt><dd>{t.common.role[myRole] ?? ""}</dd></div>
+            <div><dt>{t.matchDetail.facts.lane}</dt><dd>{#if myRole}<RoleIcon role={myRole as Role} />{/if}{t.common.role[myRole] ?? ""}</dd></div>
             <div><dt>{t.matchDetail.facts.kda}</dt><dd>{me.kda.join(" / ")}</dd></div>
           {/if}
           <div><dt>{t.matchDetail.facts.length}</dt><dd>{data.duration_min} {t.common.min}</dd></div>
@@ -215,7 +219,7 @@
     </section>
 
     {#if cur}
-      <div class="figbox">
+      <div class="figbox panel">
         <BigFigure point={cur}>
           {prev ? t.matchDetail.change(chance((cur.p - prev.p) * 100), prev.m) : t.matchDetail.firstMin}
           {t.matchDetail.accuracy(cur.m, pct(data.curve[selected].confidence))}
@@ -225,7 +229,7 @@
   </div>
 
   {#if pre}
-    <section class="wc" aria-labelledby="wc-h">
+    <section class="wc panel" aria-labelledby="wc-h">
       <h2 id="wc-h">{t.winCon.titleMatch}</h2>
       <WinHead rival={rivalPre} own={ownPre} early split>
         {#snippet more()}<p class="threat">{threat}</p>{/snippet}
@@ -234,16 +238,17 @@
   {/if}
 
   {#if cur}
-    <section class="replay" aria-labelledby="rp-h">
-      <h2 class="sec" id="rp-h">{t.matchDetail.chartTitle}</h2>
-      <p class="lede">{t.matchDetail.chartHint}</p>
+    <section class="replay panel" aria-labelledby="rp-h">
+      <div class="rh">
+        <div><h2 class="sec" id="rp-h">{t.matchDetail.chartTitle}</h2><p class="lede">{t.matchDetail.chartHint}</p></div>
+        <p class="keys"><span class="small">{t.matchDetail.chartKeys}</span><kbd>←</kbd><kbd>→</kbd></p>
+      </div>
       <Timeline {points} bind:selected duration={data.duration_min} {win} />
-      <p class="small">{t.matchDetail.chartKeys}</p>
     </section>
 
     <div class="table">
       <HeadToHead lanes={lanesNow} players={data.players} minute={cur.m} mySide={side} me={app.loadedName} max={barMax}
-        {focused} onfocuslane={(r) => (picked = r)} />
+        {focused} bind:hover onfocuslane={(r) => (picked = r)} />
     </div>
   {/if}
 
@@ -256,78 +261,91 @@
 <style>
   /* every section sits on the grid in views/Matches.svelte */
   .state { grid-area: side; padding: 40px 0; display: grid; align-content: start; gap: 12px; }
-  .center { grid-area: center; min-width: 0; }
-  .side { grid-area: side; min-width: 0; }
+  .center { grid-area: center; min-width: 0; align-self: start; }
+  .side { grid-area: side; min-width: 0; display: grid; align-content: start; gap: 20px; }
   .replay { grid-area: replay; }
   .table { grid-area: h2h; }
   .how { grid-area: how; }
 
-  .map { margin-top: 12px; }
-  .readout { min-height: 44px; margin-top: 12px; font-size: 15px; color: var(--ink-2); text-wrap: pretty; }
-  .readout b { font-weight: 700; color: var(--ink); }
-  .key { margin-top: 8px; font-size: 12.5px; color: var(--ink-3); }
+  .mins { padding: 8px; border-bottom: 1px solid var(--rule); }
+  .map { padding: 4px 18px; background-color: var(--well); background-image: radial-gradient(70% 60% at 50% 45%, var(--panel-2), transparent); margin-inline: 1px; }
+  .under { padding: 16px 20px 18px; border-top: 1px solid var(--rule); }
+  .readout { min-height: 44px; font-size: 14px; color: var(--ink-2); text-wrap: pretty; }
+  .readout b { font-weight: 600; color: var(--ink); }
+  .key { margin-top: 8px; font-size: 12px; color: var(--ink-3); }
 
-  .plate { display: grid; grid-template-columns: minmax(0, 1fr) 40%; min-height: 168px; background: var(--raise); }
-  :global([data-theme="light"]) .plate { border-top: 4px solid var(--ink); }
-  .plate.bare { grid-template-columns: 1fr; }
-  .words { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; padding: 16px 18px 14px; min-width: 0; }
-  h1 { font-size: 38px; font-weight: 900; line-height: 1; letter-spacing: -0.035em; overflow-wrap: anywhere; }
-  .bare h1 { font-size: 26px; }
-  dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 9px 22px; }
-  dt { font-family: var(--label); font-size: 11.5px; font-weight: 500; line-height: 1; color: var(--ink-2); }
-  dd { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 16px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
-  dd i { width: 10px; height: 10px; background: var(--rival); }
-  dd i.w { background: var(--you); }
-  /* the splash, cropped on the face */
-  .art { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 74% 24%; position: relative; contain: size; }
+  .plate { min-height: 176px; overflow: hidden; }
+  .words { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; min-height: inherit; padding: 20px; }
+  h1 { font-size: 34px; font-weight: 600; line-height: 1.05; letter-spacing: -0.04em; overflow-wrap: anywhere; }
+  .bare h1 { font-size: 24px; }
+  dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 12px 26px; }
+  dt { font-size: 11.5px; font-weight: 450; line-height: 1; color: var(--ink-3); }
+  dd { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 14px; font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; white-space: nowrap; }
+  dd :global(svg) { color: var(--ink-3); }
+  dd i { width: 7px; height: 7px; margin-right: 1px; border-radius: 50%; background: var(--rival); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rival) 22%, transparent); }
+  dd i.w { background: var(--you); box-shadow: 0 0 0 3px color-mix(in srgb, var(--you) 22%, transparent); }
+  /* the splash, cropped on the face and dissolved into the panel */
+  .art {
+    position: absolute; right: 1px; top: 1px; bottom: 1px; width: 62%; height: calc(100% - 2px); object-fit: cover; object-position: 60% 20%; contain: size;
+    border-radius: 0 calc(var(--r) - 1px) calc(var(--r) - 1px) 0;
+    mask-image: linear-gradient(90deg, transparent 6%, rgba(0, 0, 0, 0.35) 40%, #000 84%);
+    transform-origin: 70% 30%; transition: transform 1.2s var(--ease);
+  }
+  .plate { display: grid; }
+  .plate > * { grid-area: 1 / 1; }
+  .plate .words { z-index: 1; }
+  .plate:hover .art { transform: scale(1.04); }
 
-  .verdict { margin-top: 22px; }
-  .verdict h2 { font-size: 46px; font-weight: 800; line-height: 1.02; letter-spacing: -0.035em; text-wrap: balance; }
-  .verdict ul { margin-top: 16px; border-top: 2px solid var(--rule); }
-  .verdict li { display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 14px; padding: 9px 0; }
-  .verdict li + li { border-top: 1px solid var(--rule-2); }
-  .verdict li b { display: block; font-size: 21px; font-weight: 800; line-height: 1; letter-spacing: -0.01em; overflow-wrap: anywhere; }
-  .verdict li .small { display: block; margin-top: 4px; font-size: 11.5px; line-height: 1.2; }
-  .verdict li p { font-size: 15px; line-height: 1.4; text-wrap: pretty; }
+  .verdict { padding: 4px 4px 0; }
+  .verdict h2 { font-size: 34px; font-weight: 600; line-height: 1.12; letter-spacing: -0.032em; word-spacing: 0.04em; text-wrap: balance; }
+  .verdict ul { margin-top: 18px; }
+  .verdict li { display: grid; grid-template-columns: 88px minmax(0, 1fr); column-gap: 16px; padding: 12px 0; border-top: 1px solid var(--rule); }
+  .verdict li:last-child { padding-bottom: 0; }
+  .verdict li b { display: block; font-size: 18px; font-weight: 600; line-height: 1.15; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+  .verdict li .small { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.3; color: var(--ink-3); }
+  .verdict li p { font-size: 14px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
 
-  .figbox { margin-top: 14px; }
-  .wc { grid-area: wc; margin-top: 28px; padding-top: 14px; border-top: 2px solid var(--rule); }
-  .wc h2 { margin-bottom: 8px; font-size: 15px; font-weight: 800; line-height: 1.2; color: var(--ink-2); }
-  .threat { color: var(--ink-2); }
+  .wc { grid-area: wc; padding: 22px 24px 24px; }
+  .wc h2 { margin-bottom: 10px; font-size: 13px; font-weight: 500; line-height: 1.2; color: var(--ink-3); }
+  .wc :global(.wh p) { margin-top: 0; }
+  .threat { font-size: 14px; color: var(--ink-3); }
 
-  .replay { margin-top: 44px; padding-top: 18px; border-top: 2px solid var(--rule); }
-  .replay .lede { margin: 6px 0 12px; }
-  .replay .small { margin-top: 8px; color: var(--ink-3); }
-  .table { margin-top: 44px; min-width: 0; }
+  .replay { padding: 22px 24px 18px; }
+  .rh { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; margin-bottom: 14px; }
+  .rh .lede { margin-top: 4px; font-size: 14px; }
+  .keys { display: flex; align-items: center; justify-content: flex-end; gap: 4px; flex: none; }
+  .keys .small { max-width: 24ch; margin-right: 8px; font-size: 12px; text-align: right; color: var(--ink-3); }
+  .table { min-width: 0; }
 
-  .how { display: grid; grid-template-columns: 220px repeat(3, minmax(0, 1fr)); gap: 16px 28px; margin-top: 44px; padding-top: 18px; border-top: 2px solid var(--rule); }
-  .how h2 { font-size: 18px; font-weight: 800; line-height: 1.2; }
-  .how h3 { font-size: 15px; font-weight: 700; }
-  .how p { margin-top: 4px; font-size: 14px; color: var(--ink-2); }
+  .how { display: grid; grid-template-columns: 220px repeat(3, minmax(0, 1fr)); gap: 16px 40px; margin-top: 20px; padding: 4px 24px 0; }
+  .how h2 { font-size: 15px; font-weight: 600; line-height: 1.5; letter-spacing: -0.015em; }
+  .how h3 { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+  .how p { margin-top: 4px; font-size: 13.5px; color: var(--ink-2); }
 
-  @media (max-width: 1439px) { .verdict h2 { font-size: 40px; } dl { column-gap: 16px; } }
+  @media (max-width: 1439px) { .verdict h2 { font-size: 31px; } dl { column-gap: 20px; } }
   @media (max-width: 1179px) {
-    .side { margin-top: 20px; }
-    .center { margin-top: 32px; }
-    .map { max-width: 760px; margin-inline: auto; }
-    .how { grid-template-columns: 1fr 1fr; }
+    .map { padding-inline: max(18px, calc(50% - 360px)); }
+    .how { grid-template-columns: 1fr 1fr; padding-inline: 4px; }
     .state { grid-area: side; }
   }
   @media (max-width: 640px) {
     .side { display: contents; }
-    .plate { grid-area: plate; min-height: 124px; margin-top: 14px; }
+    .plate { grid-area: plate; min-height: 148px; }
     .verdict { grid-area: verdict; }
     .figbox { grid-area: fig; }
     .state { grid-area: plate; }
-    .words { padding: 12px 12px 10px; }
-    h1 { font-size: 30px; }
-    dl { gap: 8px 12px; }
-    dd { font-size: 14px; }
+    .words { padding: 16px; }
+    h1 { font-size: 28px; }
+    dl { gap: 10px 18px; }
+    dd { font-size: 13px; }
     .opt { display: none; }
-    .verdict h2 { font-size: 34px; }
-    .verdict li { grid-template-columns: 74px minmax(0, 1fr); }
-    .center { margin-top: 24px; }
-    .readout .hint { display: none; }
+    .art { width: 74%; }
+    .verdict h2 { font-size: 30px; }
+    .verdict li { grid-template-columns: 76px minmax(0, 1fr); }
+    .map { padding: 4px; }
+    .under { padding: 14px 16px 16px; }
+    .readout .hint, .keys { display: none; }
+    .wc, .replay { padding: 18px 16px; }
     .how { grid-template-columns: 1fr; }
   }
 </style>

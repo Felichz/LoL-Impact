@@ -15,8 +15,8 @@
   import { LABELS, LABELS_NARROW, PAD, PATHS, pctOf, spot, VB, weight } from "../lib/rift";
   import type { LaneEffect } from "../lib/story";
 
-  let { pins, yourSide, lanes = [], focused = null, onfocuslane }:
-    { pins: Pin[]; yourSide: Side; lanes?: LaneEffect[]; focused?: Role | null; onfocuslane?: (r: Role) => void } = $props();
+  let { pins, yourSide, lanes = [], focused = null, hover = $bindable(null), onfocuslane }:
+    { pins: Pin[]; yourSide: Side; lanes?: LaneEffect[]; focused?: Role | null; hover?: Role | null; onfocuslane?: (r: Role) => void } = $props();
 
   const t = $derived(i18n.t);
   let w = $state(612);
@@ -45,12 +45,31 @@
     e.preventDefault();
     onfocuslane?.(r);
   }
+  // light runs a lane when it's picked or changes hands; the jungle's rings, too
+  const run = $derived(focused ? lanes.find((l) => l.role === focused) : undefined);
+  const faded = (r: Role) => hover != null && hover !== r;
+
+  const G = 64;
+  const grid = Array.from({ length: 9 }, (_, i) => `M${i * G} ${-PAD}V${512 + PAD}M${-PAD} ${i * G}H${512 + PAD}`).join("");
+  const E0 = -PAD, E1 = 512 + PAD;
+  // a ruler on the four edges, a longer mark every four
+  const ruler = Array.from({ length: 31 }, (_, i) => {
+    const v = 16 + i * 16, n = i % 4 === 3 ? 7 : 4;
+    return `M${v} ${E0}v${n}M${v} ${E1}v${-n}M${E0} ${v}h${n}M${E1} ${v}h${-n}`;
+  }).join("");
+
   /** which way the "You" tag hangs, so it stays on the map */
   const hang = (x: number) => (x > 430 ? "right" : x < 80 ? "left" : "below");
 </script>
 
 <div class="rift" bind:clientWidth={w} class:narrow>
-  <svg viewBox="{-PAD} {-PAD} {VB} {VB}" role="group" aria-label={t.rift.aria}>
+  <svg class="ground" viewBox="{-PAD} {-PAD} {VB} {VB}" aria-hidden="true">
+    <defs>
+      <radialGradient id="rift-fade"><stop offset="0.45" stop-color="#fff" /><stop offset="1" stop-color="#000" /></radialGradient>
+      <mask id="rift-vig" maskUnits="userSpaceOnUse" x={-PAD} y={-PAD} width={VB} height={VB}><rect x={-PAD} y={-PAD} width={VB} height={VB} fill="url(#rift-fade)" /></mask>
+    </defs>
+    <g class="grid" mask="url(#rift-vig)" style:stroke-width="{k}px"><path d={grid} style:stroke-width="{k}px" /></g>
+    <path class="ruler" d={ruler} style:stroke-width="{k}px" />
     <!-- an explicit size: a symbol would otherwise stretch to the padded box -->
     <use href="#rift" x="0" y="0" width="512" height="512" />
     <use href="#rift-bases" clip-path="url(#rift-tr)" class="tint" class:riv={!yourTop} />
@@ -59,22 +78,34 @@
       {@const c = fountains[f]}
       <circle cx={c.cx} cy={c.cy} r={c.ring} class="plat" />
       <circle cx={c.cx} cy={c.cy} r={c.ring} class="tint" class:riv={!mine} />
-      <circle cx={c.cx} cy={c.cy} r={c.r + 2.5} class="pad" />
-      <circle cx={c.cx} cy={c.cy} r={c.r * 0.5} class="fount" class:riv={!mine} />
+      <circle cx={c.cx} cy={c.cy} r={c.ring} class="ring o" class:riv={!mine} />
+      <circle cx={c.cx} cy={c.cy} r={c.r * 0.82} class="ring" class:riv={!mine} />
+      <circle cx={c.cx} cy={c.cy} r={c.r * 0.3} class="fount" class:riv={!mine} />
     {/each}
+  </svg>
 
+  <svg viewBox="{-PAD} {-PAD} {VB} {VB}" role="group" aria-label={t.rift.aria}>
     {#each drawn as l (l.role)}
       {@const focus = focused === l.role}
-      <g class="lane {tone(l)}">
+      {@const wd = l.sure ? weight(l.pp) : 1.4}
+      <g class="lane {tone(l)}" class:dim={faded(l.role)}>
         <path d={PATHS[l.role]} class="sleeve" style:stroke-width={l.sure ? Math.max(weight(l.lo), weight(l.hi)) : 0} />
-        <path d={PATHS[l.role]} class="core" style:stroke-width={l.sure ? weight(l.pp) : 1.4} />
+        <path d={PATHS[l.role]} class="core" style:stroke-width={wd} />
+        <path d={PATHS[l.role]} class="shine" style:stroke-width={wd > 2.5 ? Math.min(1.6, wd * 0.16) : 0} />
         {#if onfocuslane}
           <path d={PATHS[l.role]} class="hit" role="button" tabindex="0" aria-pressed={focus}
             aria-label={t.rift.lane(t.common.role[l.role], chance(l.pp), chance(l.lo), chance(l.hi), l.sure)}
+            onpointerenter={() => (hover = l.role)} onpointerleave={() => (hover = null)}
             onclick={() => onfocuslane?.(l.role)} onkeydown={(e) => key(e, l.role)} />
         {/if}
       </g>
     {/each}
+    {#if run && run.sure && !none(run)}
+      {#key `${run.role}${run.pp}`}
+        <path d={PATHS[run.role]} pathLength="100" class="pulse" class:back={(run.pp > 0) === yourTop}
+          fill="none" stroke-linecap="round" style:stroke-width={Math.max(1.6, weight(run.pp) * 0.32)} />
+      {/key}
+    {/if}
 
     <g class="labels" style:stroke-width="{3.2 * k}px" aria-hidden="true">
       <text x="452" y="2" class="base" class:riv={!yourTop} text-anchor="end" style:font-size="{12 * k}px">{yourTop ? t.rift.yourBase("red") : t.rift.theirBase("red")}</text>
@@ -82,9 +113,9 @@
       <text x="128" y="102" class="water" text-anchor="middle" transform="rotate(38 128 102)" style:font-size="{11.5 * k}px">{t.rift.river}</text>
       {#each drawn as l (l.role)}
         {@const s = spots[l.role]}
-        <text x={s.x} y={s.y} text-anchor={s.anchor} class="val {tone(l)}">
-          <tspan class="n" style:font-size="{11 * k}px">{name(l.role)}</tspan>
-          <tspan class="v" x={s.x} dy={20 * k} style:font-size="{21 * k}px">{chance(l.pp)}</tspan>
+        <text x={s.x} y={s.y} text-anchor={s.anchor} class="val {tone(l)}" style:opacity={faded(l.role) ? 0.25 : 1}>
+          <tspan class="n" style:font-size="{11.5 * k}px">{name(l.role)}</tspan>
+          <tspan class="v" x={s.x} dy={21 * k} style:font-size="{22 * k}px">{chance(l.pp)}</tspan>
           <tspan class="r" x={s.x} dy={15 * k} style:font-size="{11 * k}px">{extent(l)}</tspan>
         </text>
       {/each}
@@ -95,7 +126,7 @@
     {#each pins as p (p.side + p.role)}
       {@const [x, y] = spot(p.role, p.side)}
       {@const mine = p.side === yourSide}
-      <div class="pin" class:riv={!mine} class:me={p.me} class:wc={p.wc} style:left="{pctOf(x)}%" style:top="{pctOf(y)}%">
+      <div class="pin" class:riv={!mine} class:me={p.me} class:wc={p.wc} class:dim={faded(p.role)} style:left="{pctOf(x)}%" style:top="{pctOf(y)}%">
         {#if champions.icon(p.champ)}
           <img src={champions.icon(p.champ)} width="36" height="36" alt={t.rift.pin(champions.name(p.champ), t.common.role[p.role], mine)} />
         {/if}
@@ -107,56 +138,68 @@
 
 <style>
   .rift { position: relative; aspect-ratio: 1; width: 100%; }
-  svg { width: 100%; height: 100%; overflow: visible; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .ground { will-change: transform; }   /* its own layer: the strokes above repaint without it */
 
+  .grid path { stroke: var(--rule-2); fill: none; }
+  .ruler { fill: none; stroke: var(--edge); }
+  .crop { fill: none; stroke: var(--ink-3); stroke-width: 1; }
   .tint { fill: var(--you); opacity: var(--tint); }
   .tint.riv, .fount.riv { fill: var(--rival); }
+  .ring { fill: none; stroke: var(--you); opacity: 0.4; }
+  .ring.o { opacity: 0.16; }
+  .ring.riv { stroke: var(--rival); }
   .plat { fill: var(--b1); }
-  .pad { fill: var(--b3); }
   .fount { fill: var(--you); }
 
-  .lane { --c: var(--you); }
-  .lane.riv { --c: var(--rival); }
-  .lane.unsure { --c: var(--ink-3); }
+  .lane { --c: var(--you); --c2: var(--you-2); transition: opacity 0.25s; }
+  .lane.riv { --c: var(--rival); --c2: var(--rival-2); }
+  .lane.unsure { --c: var(--ink-3); --c2: var(--ink-3); }
+  .dim { opacity: 0.22; }
   .lane path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .core, .sleeve { stroke: var(--c); transition: stroke-width var(--t) var(--ease), stroke var(--t) var(--ease); }
   .sleeve { opacity: var(--sleeve); }
-  .unsure .core { stroke-dasharray: 4 3; }
-  .unsure .sleeve { opacity: 0; }
-  .hit { stroke: transparent; stroke-width: 22; pointer-events: stroke; cursor: pointer; }
-  .hit:hover { stroke: var(--ink); stroke-opacity: 0.1; }
-  .hit:focus-visible { outline: none; stroke: var(--ink); stroke-opacity: 0.3; }
+  .shine { stroke: var(--c2); opacity: 0.55; transition: stroke-width var(--t) var(--ease), stroke var(--t) var(--ease); }
+  .unsure .core { stroke-dasharray: 3 4; }
+  .unsure .sleeve, .unsure .shine { opacity: 0; }
+  /* one pulse of light runs the lane being read, toward the base it pushed */
+  .pulse { stroke: #fff; opacity: 0; stroke-dasharray: 9 200; animation: run 1.3s cubic-bezier(0.5, 0, 0.3, 1) 0.15s; }
+  .pulse.back { animation-direction: reverse; }
+  @keyframes run { 0% { stroke-dashoffset: 9; opacity: 0; } 15%, 80% { opacity: 0.85; } 100% { stroke-dashoffset: -100; opacity: 0; } }
+  .hit { stroke: transparent; stroke-width: 24; pointer-events: stroke; cursor: pointer; }
+  .hit:focus-visible { outline: none; stroke: var(--ink); stroke-opacity: 0.22; }
 
-  /* the halo is the wall's own tone: a cartographer's knockout, so text holds over any terrain */
+  /* the halo is the wall's own tone, so text holds over any terrain */
   .labels { pointer-events: none; }
-  .labels text { font-family: var(--label); font-weight: 600; fill: var(--ink-2); letter-spacing: 0.03em; paint-order: stroke; stroke: var(--wall); stroke-linejoin: round; }
-  .base { fill: var(--you) !important; font-weight: 700 !important; }
-  .base.riv { fill: var(--rival) !important; }
-  .water { font-style: italic; font-weight: 500 !important; }
-  .v { font-family: var(--voice); font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; fill: var(--you); }
+  .labels text { font-weight: 500; fill: var(--ink-2); paint-order: stroke; stroke: var(--wall); stroke-linejoin: round; transition: opacity 0.25s; }
+  .base { fill: var(--ink-3) !important; }
+  .water { fill: var(--ink-3) !important; letter-spacing: 0.04em; }
+  .v { font-weight: 620; letter-spacing: -0.02em; fill: var(--you); }
   .riv .v { fill: var(--rival); }
   .unsure .v { fill: var(--ink-2); }
-  .r { font-weight: 500; font-variant-numeric: tabular-nums; }
-  .unsure .r { font-weight: 700; }
+  .r { fill: var(--ink-3); }
 
   .pins { position: absolute; inset: 0; pointer-events: none; }
   .pin {
-    --s: 30px;
+    --s: 28px; --c: var(--you);
     position: absolute; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
-    border: 2px solid var(--you); border-radius: 50%; background: var(--page);
+    border-radius: 50%; background: var(--panel);
+    box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--c), 0 4px 12px rgba(0, 0, 0, 0.45);
+    transition: opacity 0.25s;
   }
-  .narrow .pin { --s: 24px; }
-  .pin.riv { border-color: var(--rival); }
-  .pin img { width: 100%; height: 100%; border-radius: 50%; }
-  .pin.me { --s: 36px; border: 3px solid var(--ink); z-index: 1; }
-  .narrow .pin.me { --s: 30px; }
-  .pin.wc::before { content: ""; position: absolute; inset: -7px; border: 2px dashed var(--rival); border-radius: 50%; }
+  .pin.dim { opacity: 0.35; }
+  .narrow .pin { --s: 21px; }
+  .pin.riv { --c: var(--rival); }
+  .pin img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+  .pin.me { --s: 34px; --c: var(--ink); z-index: 1; }
+  .narrow .pin.me { --s: 26px; }
+  .pin.wc::before { content: ""; position: absolute; inset: -8px; border: 1.5px dashed var(--rival); border-radius: 50%; opacity: 0.9; }
   .tag {
-    position: absolute; padding: 3px 5px 2px;
-    font-family: var(--label); font-size: 11px; font-weight: 800; line-height: 1; white-space: nowrap;
+    position: absolute; padding: 3px 6px; border-radius: 99px;
+    font-size: 10.5px; font-weight: 650; line-height: 1; white-space: nowrap;
     color: var(--page); background: var(--ink);
   }
-  .tag.below { left: 50%; top: calc(100% + 3px); transform: translateX(-50%); }
-  .tag.right { left: calc(100% + 4px); top: 50%; transform: translateY(-50%); }
-  .tag.left { right: calc(100% + 4px); top: 50%; transform: translateY(-50%); }
+  .tag.below { left: 50%; top: calc(100% + 6px); transform: translateX(-50%); }
+  .tag.right { left: calc(100% + 7px); top: 50%; transform: translateY(-50%); }
+  .tag.left { right: calc(100% + 7px); top: 50%; transform: translateY(-50%); }
 </style>

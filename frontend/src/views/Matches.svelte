@@ -67,37 +67,38 @@
 
 <style>
   .center { min-height: 50vh; display: grid; align-content: center; justify-content: center; }
-  .notes { display: grid; gap: 10px; margin-bottom: 16px; }
-  .demo b { font-weight: 700; color: var(--ink); }
+  .notes { display: grid; gap: 10px; }
+  .demo b { font-weight: 600; color: var(--ink); }
 
   /* MatchDetail's sections are placed straight on this grid */
   .game {
     display: grid;
-    grid-template-columns: 248px 612px minmax(0, 1fr);
+    grid-template-columns: 264px 612px minmax(0, 1fr);
     grid-template-areas: "notes notes notes" "rail center side" "rail wc wc" "replay replay replay" "h2h h2h h2h" "how how how";
-    column-gap: 28px;
+    gap: 20px 24px;
   }
+  .game:not(:has(.notes)), .game:has(.only-demo) { grid-template-areas: "rail center side" "rail wc wc" "replay replay replay" "h2h h2h h2h" "how how how"; }
   .notes { grid-area: notes; }
+  .only-demo { display: none; }   /* the header says it */
   .rail { grid-area: rail; position: relative; min-height: 640px; }
   /* the list is as tall as the game beside it, and scrolls inside */
-  .rail-in { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 14px; }
+  .rail-in { position: absolute; inset: 2px 0 0; display: flex; flex-direction: column; gap: 14px; }
 
-  @media (min-width: 1180px) { .only-demo { display: none; } }   /* the header says it */
   @media (max-width: 1439px) {
-    .game { grid-template-columns: 248px minmax(400px, 1fr) minmax(360px, 440px); column-gap: 24px; }
+    .game { grid-template-columns: 252px minmax(400px, 1fr) minmax(360px, 430px); gap: 20px; }
   }
   @media (max-width: 1179px) {
-    .game {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      grid-template-areas: "notes notes" "rail rail" "side side" "center center" "wc wc" "replay replay" "h2h h2h" "pattern pattern" "how how";
+    .game, .game:not(:has(.notes)), .game:has(.only-demo) {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "notes" "rail" "side" "center" "wc" "replay" "h2h" "pattern" "how";
     }
+    .only-demo { display: grid; }
     .rail, .rail-in { display: contents; }
     .rail-in > :global(.list) { grid-area: rail; min-width: 0; }
-    .pattern { grid-area: pattern; margin-top: 40px; }
+    .pattern { grid-area: pattern; margin-top: 8px; }
   }
   @media (max-width: 640px) {
-    .game {
-      grid-template-columns: minmax(0, 1fr);
+    .game, .game:not(:has(.notes)), .game:has(.only-demo) {
       grid-template-areas: "notes" "rail" "plate" "verdict" "fig" "center" "wc" "replay" "h2h" "pattern" "how";
     }
   }

@@ -86,7 +86,7 @@
   </figure>
 {/snippet}
 
-<section class="live">
+<section class="live" class:pair={!game && status === "idle"}>
   <div class="top" class:alone={!game}>
     <div class="say">
       <div class="title">
@@ -118,7 +118,7 @@
       <p class="lede">{t.intro}</p>
     </div>
     {#if game}
-      <figure>
+      <figure class="map panel">
         <Rift {pins} yourSide={game.tu_lado} />
         <figcaption class="small">{i18n.t.rift.captionPins}{#if pins.some((p) => p.wc)}{" "}{i18n.t.rift.dashed}{/if}</figcaption>
       </figure>
@@ -137,25 +137,33 @@
 </section>
 
 <style>
-  .live { display: grid; gap: 32px; }
-  .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 430px); gap: 28px 40px; align-items: start; }
+  .live { display: grid; gap: 28px; }
+
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 28px 48px; align-items: center; }
   .top.alone { grid-template-columns: minmax(0, 1fr); }
-  .say { display: grid; gap: 18px; align-content: start; }
-  .title { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 42px; }
-  h1 { margin-right: 10px; font-size: 22px; font-weight: 900; line-height: 1; color: var(--ink-2); }
-  .meta i { display: inline-block; width: 10px; height: 10px; margin-right: 8px; background: var(--you); animation: pulse 1.6s ease-in-out infinite; }
-  .say .small { max-width: 80ch; }
-  .say b { font-weight: 700; color: var(--ink); }
-  @keyframes pulse { 50% { opacity: 0.3; } }
-  .say > .lede:last-of-type { padding-top: 14px; border-top: 2px solid var(--rule); }
-  figcaption { margin-top: 8px; }
-  .preview { display: grid; gap: 18px; max-width: 760px; pointer-events: none; }
-  .preview figcaption { margin: 0; padding: 6px 10px; justify-self: start; border: 2px dashed var(--edge); }
-  .boards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 40px; }
-  .fine { max-width: 100ch; }
+  .say { display: grid; gap: 22px; align-content: start; }
+  .title { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 40px; }
+  h1 { margin-right: 8px; font-size: 15px; font-weight: 600; line-height: 1; letter-spacing: -0.015em; color: var(--ink-3); }
+  .say > .lede:last-of-type { max-width: 70ch; padding-top: 18px; border-top: 1px solid var(--rule); font-size: 14px; }
+  figure.map { overflow: clip; }
+  figure.map > :global(.rift) { margin: 10px 14px; width: auto; }
+  figure.map figcaption { padding: 12px 18px 14px; border-top: 1px solid var(--rule); font-size: 12px; color: var(--ink-3); }
+  .boards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+  .fine { max-width: 100ch; padding-inline: 4px; font-size: 12px; color: var(--ink-3); }
   @media (max-width: 1000px) {
     .top, .boards { grid-template-columns: minmax(0, 1fr); }
-    figure { max-width: 440px; }
+    figure.map { max-width: 460px; }
     .preview { max-width: none; }
   }
+  .meta { display: flex; align-items: center; }
+  .meta i { flex: none; width: 7px; height: 7px; margin: 0 11px 0 3px; border-radius: 50%; background: var(--you); box-shadow: 0 0 0 3px color-mix(in srgb, var(--you) 22%, transparent); animation: pulse 1.8s ease-in-out infinite; }
+  @media (min-width: 1001px) {
+    .pair { grid-template-columns: minmax(0, 1fr) minmax(0, 620px); gap: 48px; align-items: start; }
+    .pair .preview { padding-top: 8px; }
+  }
+  @keyframes pulse { 50% { opacity: 0.4; } }
+  .say .small { max-width: 80ch; }
+  .say b { font-weight: 600; color: var(--ink); }
+  .preview { display: grid; gap: 18px; max-width: 760px; pointer-events: none; }
+  .preview figcaption { padding: 7px 12px; justify-self: start; border: 1px dashed var(--edge); border-radius: 99px; font-size: 12px; }
 </style>

@@ -25,12 +25,12 @@
 
 <style>
   .wh { display: grid; gap: 8px; }
-  p { font-size: 15px; max-width: 66ch; text-wrap: pretty; }
-  .head { font-size: 24px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
-  div > div { display: grid; gap: 8px; font-size: 15px; max-width: 66ch; }
-  .big { gap: 14px; }
-  .split { grid-template-columns: 1fr 1fr; gap: 8px 28px; }
-  .big p { font-size: 17px; }
-  .big .head { font-size: clamp(34px, 3.8vw, 52px); line-height: 1.02; letter-spacing: -0.035em; max-width: 20ch; }
+  p { font-size: 14px; line-height: 1.55; color: var(--ink-2); max-width: 66ch; text-wrap: pretty; }
+  .head { font-size: 22px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; word-spacing: 0.04em; color: var(--ink); text-wrap: balance; }
+  div > div { display: grid; gap: 8px; max-width: 66ch; }
+  .big { gap: 16px; }
+  .split { grid-template-columns: 5fr 6fr; gap: 8px 32px; }
+  .big p { font-size: 16px; }
+  .big .head { font-size: clamp(32px, 3.5vw, 48px); line-height: 1.06; letter-spacing: -0.034em; max-width: 20ch; }
   @media (max-width: 640px) { .split { grid-template-columns: 1fr; } }
 </style>

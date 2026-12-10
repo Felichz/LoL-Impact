@@ -78,33 +78,36 @@
       {#each t.onboard.points as p}<li><b>{p.b}</b> {p.rest}</li>{/each}
     </ul>
   </div>
-  <figure>
-    <MinuteBar points={POINTS} bind:selected={sel} />
+  <figure class="panel">
+    <div class="mins"><MinuteBar points={POINTS} bind:selected={sel} /></div>
     <div class="map"><Rift {pins} yourSide="blue" {lanes} /></div>
     <figcaption class="small">{t.onboard.sampleCaption} {t.rift.caption}</figcaption>
   </figure>
 </section>
 
 <style>
-  .landing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 612px); gap: 28px clamp(28px, 5vw, 80px); align-items: start; }
-  .copy { display: grid; gap: 22px; padding-top: clamp(12px, 7vh, 72px); }
-  .lead { font-size: 18px; max-width: 46ch; text-wrap: pretty; }
-  form, .offer { display: grid; gap: 10px; }
-  label { font-weight: 700; font-size: 15px; }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; }
-  .row .field { height: 46px; }
+  .landing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 588px); gap: 28px clamp(28px, 5vw, 88px); align-items: center; padding-top: 12px; }
+  .copy { display: grid; gap: 26px; }
+  h1 { background-image: linear-gradient(170deg, var(--ink) 45%, color-mix(in srgb, var(--ink) 55%, transparent)); background-clip: text; color: transparent; padding-bottom: 0.08em; }
+  .lead { font-size: 17px; line-height: 1.55; max-width: 46ch; color: var(--ink-2); text-wrap: pretty; }
+  form, .offer { display: grid; gap: 14px; }
+  label { font-weight: 600; font-size: 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .row .field { height: 44px; }
   .row input { flex: 1 1 220px; max-width: 320px; }
-  .row .btn { --h: 46px; }
-  .small { max-width: 62ch; }
-  ul { border-top: 2px solid var(--rule); max-width: 62ch; }
-  li { padding: 10px 0; font-size: 15px; color: var(--ink-2); }
-  li + li { border-top: 1px solid var(--rule-2); }
-  li b { font-weight: 700; color: var(--ink); }
-  .map { margin-top: 12px; }
-  figcaption { margin-top: 12px; }
+  .row .btn { --h: 44px; padding-inline: 20px; }
+  .copy .small { max-width: 58ch; color: var(--ink-3); }
+  ul { max-width: 58ch; }
+  li { position: relative; padding: 12px 0 12px 22px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--ink-2); }
+  li::before { content: ""; position: absolute; left: 2px; top: 20px; width: 6px; height: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink-3); transition: box-shadow 0.25s; }
+  li:hover::before { box-shadow: inset 0 0 0 3px var(--ink); }
+  li b { font-weight: 600; color: var(--ink); }
+  .mins { padding: 8px; border-bottom: 1px solid var(--rule); }
+  .map { padding: 4px 18px; margin-inline: 1px; background-color: var(--well); background-image: radial-gradient(70% 60% at 50% 45%, var(--panel-2), transparent); }
+  figcaption { padding: 14px 20px 18px; border-top: 1px solid var(--rule); font-size: 12px; color: var(--ink-3); }
   @media (max-width: 1000px) {
     .landing { grid-template-columns: minmax(0, 1fr); }
-    .copy { padding-top: 8px; }
     figure { max-width: 640px; }
+    .map { padding: 4px; }
   }
 </style>

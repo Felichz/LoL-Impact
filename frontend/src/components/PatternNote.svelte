@@ -27,7 +27,7 @@
 {/if}
 
 <style>
-  .pattern { display: grid; gap: 6px; padding-top: 12px; border-top: 2px solid var(--rule); }
-  h2 { font-size: 16px; font-weight: 800; line-height: 1.2; }
-  p { font-size: 13.5px; line-height: 1.4; color: var(--ink-2); max-width: 70ch; }
+  .pattern { display: grid; gap: 6px; padding-top: 16px; border-top: 1px solid var(--rule); }
+  h2 { font-size: 14px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
+  p { font-size: 13px; line-height: 1.5; color: var(--ink-2); max-width: 70ch; }
 </style>

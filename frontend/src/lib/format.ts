@@ -53,3 +53,19 @@ export const listed = (xs: string[]) =>
   xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} ${i18n.t.winCon.and} ${xs[xs.length - 1]}`;
 
 export const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** A smooth line through points that never overshoots them, as SVG path segments after the first point. */
+export function smooth(pts: (readonly [number, number])[]): string {
+  const n = pts.length;
+  if (n < 2) return "";
+  const s = pts.slice(1).map((p, i) => (p[1] - pts[i][1]) / (p[0] - pts[i][0]));
+  const m = pts.map((_, i) => {
+    if (i === 0) return s[0];
+    if (i === n - 1) return s[n - 2];
+    return s[i - 1] * s[i] <= 0 ? 0 : (2 * s[i - 1] * s[i]) / (s[i - 1] + s[i]);
+  });
+  return pts.slice(1).map(([x, y], i) => {
+    const [x0, y0] = pts[i], h = (x - x0) / 3;
+    return `C${x0 + h},${y0 + m[i] * h} ${x - h},${y - m[i + 1] * h} ${x},${y}`;
+  }).join("");
+}

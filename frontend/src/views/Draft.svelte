@@ -87,7 +87,7 @@
       <p class="lede">{t.intro}</p>
       {#if error}<p class="notice" role="alert">{error}</p>{/if}
     </div>
-    <figure>
+    <figure class="map panel">
       <Rift {pins} yourSide="blue" />
       <figcaption class="small">{i18n.t.rift.captionPins} {t.mapCaption}{#if pins.some((p) => p.wc)}{" "}{i18n.t.rift.dashed}{/if}</figcaption>
     </figure>
@@ -114,18 +114,21 @@
 </section>
 
 <style>
-  .draft { display: grid; gap: 32px; }
-  .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 430px); gap: 28px 40px; align-items: start; }
-  .say { display: grid; gap: 18px; align-content: start; }
-  .title { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-  h1 { margin-right: 10px; font-size: 22px; font-weight: 900; line-height: 1; color: var(--ink-2); }
-  .huge { max-width: 18ch; font-size: clamp(34px, 3.8vw, 52px); line-height: 1.02; }
-  .say > .lede:last-of-type { padding-top: 14px; border-top: 2px solid var(--rule); }
-  figcaption { margin-top: 8px; }
-  .boards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 40px; }
-  .fine { max-width: 100ch; }
+  .draft { display: grid; gap: 28px; }
+  .huge { max-width: 18ch; font-size: clamp(32px, 3.5vw, 48px); line-height: 1.06; }
+
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 28px 48px; align-items: center; }
+  .say { display: grid; gap: 22px; align-content: start; }
+  .title { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 40px; }
+  h1 { margin-right: 8px; font-size: 15px; font-weight: 600; line-height: 1; letter-spacing: -0.015em; color: var(--ink-3); }
+  .say > .lede:last-of-type { max-width: 70ch; padding-top: 18px; border-top: 1px solid var(--rule); font-size: 14px; }
+  figure.map { overflow: clip; }
+  figure.map > :global(.rift) { margin: 10px 14px; width: auto; }
+  figure.map figcaption { padding: 12px 18px 14px; border-top: 1px solid var(--rule); font-size: 12px; color: var(--ink-3); }
+  .boards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+  .fine { max-width: 100ch; padding-inline: 4px; font-size: 12px; color: var(--ink-3); }
   @media (max-width: 1000px) {
     .top, .boards { grid-template-columns: minmax(0, 1fr); }
-    figure { max-width: 440px; }
+    figure.map { max-width: 460px; }
   }
 </style>

@@ -77,15 +77,19 @@
 <style>
   .cp { position: relative; min-width: 0; }
   .field { width: 100%; }
-  .chosen { display: flex; align-items: center; gap: 8px; min-height: 26px; }
-  .nm { min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .clear { position: relative; display: grid; place-items: center; width: 26px; height: 26px; color: var(--ink-3); }
+  .chosen { display: flex; align-items: center; gap: 6px; min-height: 24px; }
+  .nm { min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .clear { position: relative; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: var(--ink-3); transition: color 0.18s, background-color 0.18s; }
+  .clear svg { width: 8px; height: 8px; }
   .clear::after { content: ""; position: absolute; inset: -8px; }
   .clear:hover { color: var(--ink); background: var(--raise); }
   .menu {
-    position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 2px); min-width: 180px; padding: 4px;
-    background: var(--raise); border: 2px solid var(--ink);
+    position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px); min-width: 200px; padding: 5px;
+    background: var(--panel); border-radius: 12px;
+    box-shadow: inset 0 0 0 1px var(--edge), inset 0 1.5px 0 var(--lit), 0 24px 48px -16px rgba(0, 0, 0, 0.6);
+    animation: open 0.18s var(--ease);
   }
-  li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; font-size: 14px; cursor: pointer; }
-  li.on { background: var(--ink); color: var(--page); }
+  @keyframes open { from { opacity: 0; transform: translateY(-4px); } }
+  li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: var(--r-3); font-size: 13.5px; cursor: pointer; }
+  li.on { background: var(--raise); }
 </style>

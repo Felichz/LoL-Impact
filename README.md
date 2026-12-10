@@ -81,7 +81,7 @@ flowchart LR
 ## Stack
 
 - **Backend:** Python 3.12+, FastAPI, NumPy. Training: pandas, scikit-learn.
-- **Frontend:** Svelte 5, TypeScript, Vite. Schibsted Grotesk and Overpass via Fontsource. No chart or component library. English and Spanish UI, light and dark themes.
+- **Frontend:** Svelte 5, TypeScript, Vite. Mona Sans and Geist Mono via Fontsource. No chart or component library. English and Spanish UI, light and dark themes.
 - **Data:** Riot Games API (account-v1, match-v5, spectator-v5), Data Dragon for champion data and icons.
 - **Hosting:** Vercel Services (static frontend plus a Python function).
 

@@ -77,5 +77,5 @@ export const LABELS_NARROW: Record<Role, LabelSpot> = {
   JUNGLE: { x: 256, y: 386, anchor: "end", room: 90 },
   MIDDLE: { x: 236, y: 160, anchor: "end", room: 90 },
   BOTTOM: { x: 438, y: 180, anchor: "end", room: 90 },
-  UTILITY: { x: 438, y: 336, anchor: "end", room: 90 },
+  UTILITY: { x: 426, y: 336, anchor: "end", room: 90 },
 };
